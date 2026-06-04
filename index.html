@@ -1,0 +1,3668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ميزان — Mizan Simulator & Design Explorer</title>
+  
+  <!-- Fonts: Cairo (Arabic) & Outfit (Latin/Numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  
+  <!-- GSAP for buttery smooth animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & ROOT VARIABLES (Light & Dark)
+       ========================================================================== */
+    :root {
+      /* Dark Theme (Default) */
+      --bg-app: #050f10;
+      --surface: #0a1f21;
+      --surface-hover: #0e2b2e;
+      --text-primary: #f7f6f2;
+      --text-secondary: #92aba8;
+      --gold: #d4af37;
+      --gold-rgb: 212, 175, 55;
+      --teal: #10a39a;
+      --teal-rgb: 16, 163, 154;
+      --border: #133438;
+      --danger: #d9534f;
+      --success: #2ecc71;
+      --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      --glass-bg: rgba(10, 31, 33, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.05);
+      
+      --font-ar: 'Cairo', 'Tajawal', sans-serif;
+      --font-en: 'Outfit', sans-serif;
+      
+      --transition-speed: 0.3s;
+    }
+
+    [data-theme="light"] {
+      /* Light Theme */
+      --bg-app: #f4f6f6;
+      --surface: #ffffff;
+      --surface-hover: #f0f4f4;
+      --text-primary: #071c1e;
+      --text-secondary: #5a7375;
+      --gold: #b38f1d;
+      --gold-rgb: 179, 143, 29;
+      --teal: #0c827c;
+      --teal-rgb: 12, 130, 124;
+      --border: #d2dbdc;
+      --danger: #c9302c;
+      --success: #27ae60;
+      --card-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(0, 0, 0, 0.08);
+    }
+
+    /* Reset & Base Rules */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--border);
+      border-radius: 3px;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-ar);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: row;
+      transition: background-color var(--transition-speed), color var(--transition-speed);
+    }
+
+    /* Ensure English content gets English typography */
+    [lang="en"] body, [lang="en"] .phone-content {
+      font-family: var(--font-en);
+    }
+
+    /* Layout Mirroring for LTR/RTL */
+    .ltr-layout {
+      direction: ltr !important;
+      text-align: left !important;
+    }
+    .rtl-layout {
+      direction: rtl !important;
+      text-align: right !important;
+    }
+
+    /* ==========================================================================
+       2. WORKSPACE LAYOUT (Left Explorer + Right Emulator)
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* Left Sidebar: Design & Screen Explorer */
+    .explorer {
+      width: 420px;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 10;
+      transition: background var(--transition-speed), border-color var(--transition-speed);
+    }
+
+    .explorer-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(var(--teal-rgb), 0.1), transparent);
+    }
+
+    .explorer-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo-mark {
+      background: var(--gold);
+      color: #050f10;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 4px 10px rgba(var(--gold-rgb), 0.3);
+    }
+
+    .logo-text {
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--text-primary);
+      letter-spacing: 0.5px;
+    }
+
+    .explorer-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .explorer-section {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .explorer-section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Toggle switches & Button grids in Explorer */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .control-btn {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .control-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--gold);
+    }
+
+    .control-btn.active {
+      background: var(--gold);
+      color: #050f10;
+      border-color: var(--gold);
+      box-shadow: 0 4px 12px rgba(var(--gold-rgb), 0.2);
+    }
+
+    /* Screen select list */
+    .screens-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .screen-item {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+    }
+
+    .screen-item:hover {
+      border-color: var(--teal);
+      transform: translateX(-4px);
+    }
+
+    .screen-item.active {
+      border-color: var(--teal);
+      background: rgba(var(--teal-rgb), 0.08);
+    }
+
+    .screen-num {
+      background: var(--border);
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: var(--font-en);
+    }
+
+    .screen-item.active .screen-num {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .screen-name-ar {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .screen-name-en {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Style Guide Swatches */
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch-color {
+      width: 100%;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .swatch-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-family: var(--font-en);
+    }
+
+    /* Right Main Canvas: Centered Emulator */
+    .canvas {
+      flex: 1;
+      height: 100%;
+      background: radial-gradient(circle at center, var(--surface-hover), var(--bg-app));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      direction: ltr;
+    }
+
+    /* ==========================================================================
+       3. INTERACTIVE IPHONE 15 PRO CHASSIS
+       ========================================================================== */
+    .iphone-frame {
+      width: 390px;
+      height: 800px;
+      background: #090e0f;
+      border: 14px solid #1a2223;
+      border-radius: 54px;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7),
+                  inset 0 0 4px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .iphone-frame::before {
+      /* Screen reflection highlight */
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 50%);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* Phone Dynamic Island Notch */
+    .notch-island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 28px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.1);
+    }
+
+    .notch-camera {
+      width: 10px;
+      height: 10px;
+      background: #0d131a;
+      border-radius: 50%;
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.4);
+    }
+
+    .notch-sensor {
+      width: 8px;
+      height: 8px;
+      background: #07090d;
+      border-radius: 50%;
+    }
+
+    /* Phone Status Bar */
+    .status-bar {
+      height: 44px;
+      padding: 0 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      z-index: 85;
+      font-family: var(--font-en);
+      background-color: transparent;
+      user-select: none;
+    }
+
+    .status-time {
+      margin-bottom: 2px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    /* Phone Home Indicator Bar */
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130px;
+      height: 5px;
+      background: var(--text-primary);
+      opacity: 0.5;
+      border-radius: 10px;
+      z-index: 95;
+      pointer-events: none;
+    }
+
+    /* Screen View Container */
+    .phone-screen-container {
+      flex: 1;
+      width: 100%;
+      position: relative;
+      background-color: var(--bg-app);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Screen Shell Frame */
+    .screen-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      padding: 0 16px 32px 16px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .screen-content.active-screen {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* ==========================================================================
+       4. MOBILE COMPONENT STYLING (Glassmorphism & Dials)
+       ========================================================================== */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(var(--teal-rgb), 0.2);
+    }
+
+    /* Header Bar */
+    .app-header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--gold);
+    }
+
+    /* Radial Gauge (Mizan Score) */
+    .score-gauge-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 10px auto;
+    }
+
+    .score-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .score-bg-circle {
+      fill: none;
+      stroke: var(--border);
+      stroke-width: 8;
+    }
+
+    .score-fill-circle {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377;
+      transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .score-value-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .score-num-display {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: var(--font-en);
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .score-label-display {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Concentration Alerts Banner */
+    .alert-banner {
+      background: rgba(217, 83, 79, 0.15);
+      border: 1px solid rgba(217, 83, 79, 0.3);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ff7675;
+    }
+
+    .alert-banner-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Navigation Tabs Frame */
+    .phone-nav-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: 12px;
+      z-index: 80;
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      flex: 1;
+      height: 100%;
+      transition: color 0.2s ease;
+    }
+
+    .nav-tab.active {
+      color: var(--teal);
+    }
+
+    .nav-tab-icon {
+      font-size: 20px;
+      margin-bottom: 2px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-tab:hover .nav-tab-icon {
+      transform: translateY(-2px);
+    }
+
+    /* Floating Center Button (Opportunity FAB) */
+    .nav-tab.fab-tab {
+      position: relative;
+    }
+
+    .fab-button {
+      width: 48px;
+      height: 48px;
+      background: var(--gold);
+      color: #050f10;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-top: -24px;
+      box-shadow: 0 4px 15px rgba(var(--gold-rgb), 0.4);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .nav-tab.active .fab-button {
+      transform: scale(1.1) rotate(15deg);
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(var(--teal-rgb), 0.4);
+    }
+
+    /* Segmented Sub-toggles */
+    .segmented-control {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .segment-tab {
+      flex: 1;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .segment-tab.active {
+      background: var(--surface);
+      color: var(--teal);
+      border: 1px solid var(--border);
+    }
+
+    /* Primary Action Buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--teal);
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(var(--teal-rgb), 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: #13c2b7;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: transparent;
+      border: 1.5px solid var(--teal);
+      color: var(--teal);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(var(--teal-rgb), 0.05);
+    }
+
+    .between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* List Rows (Holdings, Transactions) */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .list-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .list-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-en);
+    }
+
+    .list-values {
+      text-align: left; /* values are numbers so left aligned */
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .list-val-primary {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font-en);
+    }
+
+    .list-val-secondary {
+      font-size: 11px;
+      font-family: var(--font-en);
+      font-weight: 600;
+    }
+
+    .change-up { color: var(--success); }
+    .change-down { color: var(--danger); }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--teal);
+    }
+
+    /* Keypad Grid for Opp Engine */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .keypad-key {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-en);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 10px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.1s ease;
+    }
+
+    .keypad-key:active {
+      background: var(--surface-hover);
+      transform: scale(0.95);
+    }
+
+    /* Opp Ranked Option Card */
+    .ranked-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rank-badge {
+      background: var(--gold);
+      color: #050f10;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-en);
+      flex-shrink: 0;
+    }
+
+    .ranked-impact-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .ranked-impact-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--teal), #13c2b7);
+      border-radius: 3px;
+      width: 0;
+      transition: width 0.6s ease;
+    }
+
+    /* Progress bar helper */
+    .progress-bar-wrap {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       5. DETAILED INDIVIDUAL SCREEN STYLING (Carousel, Cal, Sheets)
+       ========================================================================== */
+    /* Onboarding Carousel */
+    .onboard-carousel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 0;
+    }
+
+    .carousel-slides {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(30px);
+      transition: all 0.4s ease;
+    }
+
+    .carousel-slide.active-slide {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .carousel-illustration {
+      width: 140px;
+      height: 140px;
+      margin-bottom: 24px;
+    }
+
+    .carousel-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .carousel-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 280px;
+    }
+
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .indicator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .indicator-dot.active {
+      background: var(--teal);
+      width: 20px;
+      border-radius: 4px;
+    }
+
+    /* Calendar Grid for Dividend Center */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .calendar-day-header {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 4px 0;
+    }
+
+    .calendar-day {
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-family: var(--font-en);
+      color: var(--text-secondary);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .calendar-day.active-day {
+      color: var(--text-primary);
+    }
+
+    .calendar-day.has-dividend {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .calendar-day-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      position: absolute;
+      bottom: 3px;
+    }
+
+    /* Explanation modal bottom sheet */
+    .bottom-sheet {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: var(--surface);
+      border-top: 1.5px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      z-index: 120;
+      padding: 20px 24px 32px 24px;
+      box-shadow: 0 -15px 40px rgba(0,0,0,0.5);
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: -10px auto 14px auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .sheet-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .backdrop-blur-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 110;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .backdrop-blur-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Search Results dropdown */
+    .search-results-dropdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 4px;
+      position: absolute;
+      width: calc(100% - 32px);
+      z-index: 50;
+      box-shadow: var(--card-shadow);
+      display: none;
+    }
+
+    .search-result-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      transition: background 0.2s ease;
+    }
+
+    .search-result-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Splash Screen Style */
+    .splash-logo-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .splash-logo {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 4px 20px rgba(var(--gold-rgb), 0.3);
+      animation: pulse-logo 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-logo {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(var(--gold-rgb), 0)); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 15px rgba(var(--gold-rgb), 0.3)); }
+    }
+
+    /* Persona selection grid */
+    .persona-select-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: auto;
+      margin-bottom: 16px;
+    }
+
+    .persona-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .persona-btn:hover {
+      border-color: var(--gold);
+      background: var(--surface-hover);
+    }
+
+    .persona-btn-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .persona-btn-desc {
+      font-size: 9.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Watchlist styling */
+    .watchlist-empty {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding: 30px 10px;
+    }
+
+    .watchlist-item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       6. STATISTICAL METRICS SUMMARY LABELS & BADGES
+       ========================================================================== */
+    .stat-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-en);
+    }
+
+    .badge-primary { background: rgba(var(--teal-rgb), 0.15); color: var(--teal); }
+    .badge-gold { background: rgba(var(--gold-rgb), 0.15); color: var(--gold); }
+    
+    .ticker-symbol {
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 11px;
+      background: var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<div class="workspace" id="mizanWorkspace">
+
+  <!-- ==========================================================================
+       EXPLORER: SIDEBAR STYLE GUIDE & CONTROLS (Left Panel)
+       ========================================================================== -->
+  <aside class="explorer">
+    <div class="explorer-header">
+      <div class="explorer-logo">
+        <div class="logo-mark">⚖</div>
+        <div class="logo-text">ميزان · Mizan</div>
+      </div>
+      <p class="explorer-desc">
+        مستكشف نظام التصميم والمحاكي التفاعلي لإدارة وتوزيع المحفظة الاستثمارية.
+      </p>
+    </div>
+
+    <!-- Section 1: Global Simulation Controls -->
+    <div class="explorer-section">
+      <h3 class="explorer-section-title">أدوات التحكم الشاملة</h3>
+      
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label">الاتجاه واللغة (Locale)</label>
+        <div class="controls-grid">
+          <button class="control-btn active" id="btnRTL" onclick="toggleLayout('rtl')">
+            <span>RTL (العربية)</span>
+          </button>
+          <button class="control-btn" id="btnLTR" onclick="toggleLayout('ltr')">
+            <span>LTR (English)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label">مظهر المحاكي (Theme)</label>
+        <div class="controls-grid">
+          <button class="control-btn active" id="btnThemeDark" onclick="toggleTheme('dark')">
+            <span>داكن (Dark)</span>
+          </button>
+          <button class="control-btn" id="btnThemeLight" onclick="toggleTheme('light')">
+            <span>مضيء (Light)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label">الأرقام والتقويم (Numerals)</label>
+        <div class="controls-grid">
+          <button class="control-btn active" id="btnNumWest" onclick="toggleNumerals('western')">
+            <span>0123 (غربي)</span>
+          </button>
+          <button class="control-btn" id="btnNumEast" onclick="toggleNumerals('eastern')">
+            <span>٠١٢٣ (شرقي)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Mobile Emulator Screens (12 Mockup screens selector) -->
+    <div class="explorer-section">
+      <h3 class="explorer-section-title">شاشات المحاكي (12 شاشة)</h3>
+      <div class="screens-list" id="screensSelectorList">
+        <!-- JS Prepopulates this to ensure alignment -->
+      </div>
+    </div>
+
+    <!-- Section 3: Design Tokens (Visual guide verification) -->
+    <div class="explorer-section">
+      <h3 class="explorer-section-title">لوحة الألوان الأساسية</h3>
+      <div class="color-swatches">
+        <div class="swatch">
+          <div class="swatch-color" style="background: #0a1f21;"></div>
+          <span class="swatch-label">Surface</span>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #d4af37;"></div>
+          <span class="swatch-label">Gold</span>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #10a39a;"></div>
+          <span class="swatch-label">Teal</span>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #133438;"></div>
+          <span class="swatch-label">Border</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: PRD Guardrails Information -->
+    <div class="explorer-section" style="border-bottom: none; margin-top: auto;">
+      <div style="background: rgba(var(--gold-rgb), 0.08); border: 1.5px dashed var(--gold); border-radius: 12px; padding: 14px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+        <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">⚠️ خط التوافق التنظيمي:</strong>
+        ميزان هو برنامج تحليلي داعم لاتخاذ القرار وليس وسيطًا أو مستشارًا مرخصًا. لا يُصدر أوامر شراء أو توصيات مباشرة للأسهم.
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       CANVAS & MOBILE EMULATOR FRAME (Right Panel)
+       ========================================================================== -->
+  <main class="canvas">
+    
+    <div class="iphone-frame" id="iphoneFrame">
+      
+      <!-- Top notch silhouette -->
+      <div class="notch-island">
+        <div class="notch-sensor"></div>
+        <div class="notch-camera"></div>
+      </div>
+
+      <!-- Phone Status Bar -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-time" id="statusTimeDisplay">9:41</span>
+        <div class="status-icons">
+          <span id="signalIcon">📶</span>
+          <span id="batteryIcon">🔋</span>
+        </div>
+      </div>
+
+      <!-- Home Indicator bar -->
+      <div class="home-indicator"></div>
+
+      <!-- Backdrop overlay for bottom sheets -->
+      <div class="backdrop-blur-overlay" id="sheetBackdrop" onclick="closeBottomSheet()"></div>
+
+      <!-- Phone Screens Port Container -->
+      <div class="phone-screen-container" id="screenPort">
+
+        <!-- ==================================================================
+             SCREEN 1: SPLASH (الشاشة الترحيبية)
+             ================================================================== -->
+        <div class="screen-content" id="screen_splash">
+          <div class="splash-logo-container">
+            <div class="logo-mark" style="width: 72px; height: 72px; border-radius: 20px; font-size: 38px; box-shadow: 0 10px 24px rgba(var(--gold-rgb), 0.4);">⚖</div>
+            <div class="splash-logo" data-translate="splashTitle">ميزان</div>
+            <p style="text-align: center; font-size: 13px; color: var(--text-secondary); max-width: 200px;" data-translate="splashSub">
+              المساعد الذكي لتوزيع الاستثمارات في السوق السعودي (تداول)
+            </p>
+          </div>
+
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px;">
+            <label class="form-label" style="text-align: center; font-size: 12px;" data-translate="selectPersona">اختر ملف المستثمر لبدء المحاكاة:</label>
+            <div class="persona-select-grid">
+              <button class="persona-btn" onclick="selectPersona('faisal')">
+                <span class="persona-btn-name">فيصل</span>
+                <span class="persona-btn-desc" data-translate="personaFaisalDesc">موظف منضبط · 5 أسهم</span>
+              </button>
+              <button class="persona-btn" onclick="selectPersona('noura')">
+                <span class="persona-btn-name">نورة</span>
+                <span class="persona-btn-desc" data-translate="personaNouraDesc">مبتدئة حذرة · 3 أسهم</span>
+              </button>
+              <button class="persona-btn" onclick="selectPersona('abdulaziz')">
+                <span class="persona-btn-name">عبدالعزيز</span>
+                <span class="persona-btn-desc" data-translate="personaAzizDesc">مستثمر نشط · 10 أسهم</span>
+              </button>
+              <button class="persona-btn" onclick="selectPersona('latifa')">
+                <span class="persona-btn-name">لطيفة</span>
+                <span class="persona-btn-desc" data-translate="personaLatifaDesc">مخططة أهداف · 6 أسهم</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 2: ONBOARDING (التهيئة وتحديد الأهداف)
+             ================================================================== -->
+        <div class="screen-content" id="screen_onboarding">
+          <div class="app-header">
+            <span class="app-title" data-translate="onboarding">التهيئة</span>
+            <div class="icon-btn" onclick="navigate('splash')">✕</div>
+          </div>
+
+          <div class="onboard-carousel">
+            <div class="carousel-slides">
+              <!-- Slide 1 -->
+              <div class="carousel-slide active-slide" id="onboardSlide0">
+                <div class="carousel-illustration" style="font-size: 64px; display: flex; align-items: center; justify-content: center;">🧭</div>
+                <h3 class="carousel-title" data-translate="slideTitle0">ما هو ميزان؟</h3>
+                <p class="carousel-desc" data-translate="slideDesc0">نظام ذكي يحلل محفظتك ويجيبك على أصعب سؤال يواجه المستثمر: "أين يجب أن يذهب ريالي القادم؟"</p>
+              </div>
+
+              <!-- Slide 2 -->
+              <div class="carousel-slide" id="onboardSlide1">
+                <div class="carousel-illustration" style="font-size: 64px; display: flex; align-items: center; justify-content: center;">🎯</div>
+                <h3 class="carousel-title" data-translate="slideTitle1">تحديد الأوزان المستهدفة</h3>
+                <p class="carousel-desc" data-translate="slideDesc1">قم بتحديد النسب المستهدفة لكل سهم أو قطاع. وسيقوم ميزان بإرشادك لضبط الأوزان عند كل عملية إيداع جديدة.</p>
+              </div>
+
+              <!-- Slide 3 -->
+              <div class="carousel-slide" id="onboardSlide2">
+                <div class="carousel-illustration" style="font-size: 64px; display: flex; align-items: center; justify-content: center;">⚖️</div>
+                <h3 class="carousel-title" data-translate="slideTitle2">إعادة التوازن بالشراء</h3>
+                <p class="carousel-desc" data-translate="slideDesc2">نهج ذكي يحقق التوازن المطلوب عبر توجيه السيولة الجديدة للفرص الأنسب دون الحاجة لبيع أسهمك الرابحة.</p>
+              </div>
+            </div>
+
+            <div class="carousel-indicators">
+              <span class="indicator-dot active" onclick="setCarouselSlide(0)"></span>
+              <span class="indicator-dot" onclick="setCarouselSlide(1)"></span>
+              <span class="indicator-dot" onclick="setCarouselSlide(2)"></span>
+            </div>
+
+            <button class="btn-primary" id="onboardingNextBtn" onclick="nextCarouselSlide()" data-translate="next">المتابعة</button>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 3: DASHBOARD (الرئيسية ومؤشر ميزان)
+             ================================================================== -->
+        <div class="screen-content" id="screen_dashboard">
+          <div class="app-header">
+            <span class="app-title" data-translate="appName">ميزان</span>
+            <div class="icon-btn" onclick="navigate('settings')">⚙️</div>
+          </div>
+
+          <!-- Mizan Score radial gauge -->
+          <div class="glass-card" style="text-align: center; cursor: pointer;" onclick="navigate('insights')">
+            <span class="form-label" style="margin-bottom: 2px;" data-translate="mizanScore">مؤشر ميزان</span>
+            <div class="score-gauge-wrap">
+              <svg class="score-svg" viewBox="0 0 130 130">
+                <circle class="score-bg-circle" cx="65" cy="65" r="60"></circle>
+                <circle class="score-fill-circle" id="dashboardScoreCircle" cx="65" cy="65" r="60"></circle>
+              </svg>
+              <div class="score-value-text">
+                <div class="score-num-display" id="dashboardScoreValue">72</div>
+                <div class="score-label-display" id="dashboardScoreLabel">متوازن</div>
+              </div>
+            </div>
+            <div style="font-size: 11px; margin-top: 4px; font-weight: 700; color: var(--teal);" data-translate="scoreDetailsCTA">▲ انقر لمشاهدة تفاصيل المؤشر</div>
+          </div>
+
+          <!-- Alerts Area -->
+          <div id="dashboardAlertsContainer"></div>
+
+          <!-- Quick allocation simulation CTA -->
+          <button class="btn-primary" style="margin-bottom: 12px;" onclick="navigate('opportunity')">
+            <span>⚖️</span> <span data-translate="planCTA">خطط إيداعك القادم</span>
+          </button>
+
+          <!-- SVG Donut Chart for allocation -->
+          <div class="glass-card">
+            <div class="form-label" style="margin-bottom: 8px;" data-translate="sectorAlloc">توزيع محفظتك بالقطاع</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <svg id="dashboardDonutSVG" width="100" height="100" style="flex-shrink:0; transform: rotate(-90deg);"></svg>
+              <div style="flex: 1; font-size: 11px; display: flex; flex-direction: column; gap: 6px;" id="dashboardDonutLegend">
+                <!-- Prepopulated legend -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 4: HOLDINGS (المحفظة الاستثمارية)
+             ================================================================== -->
+        <div class="screen-content" id="screen_holdings">
+          <div class="app-header">
+            <span class="app-title" data-translate="portfolioTitle">المحفظة</span>
+            <div class="icon-btn" onclick="navigate('add_transaction')">➕</div>
+          </div>
+
+          <div class="segmented-control">
+            <div class="segment-tab active" id="holdingsTabHoldings" onclick="switchHoldingsTab('holdings')" data-translate="byHolding">الأسهم</div>
+            <div class="segment-tab" id="holdingsTabSectors" onclick="switchHoldingsTab('sectors')" data-translate="bySector">القطاعات</div>
+            <div class="segment-tab" id="holdingsTabWatchlist" onclick="switchHoldingsTab('watchlist')" data-translate="watchlist">المراقبة</div>
+          </div>
+
+          <div class="glass-card" style="padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 12.5px; font-weight: 700; color: var(--text-secondary);" data-translate="totalValue">إجمالي قيمة المحفظة:</span>
+            <span style="font-size: 18px; font-weight: 800; font-family: var(--font-en);" id="holdingsTotalValueDisplay">142,500 SAR</span>
+          </div>
+
+          <div class="glass-card" style="flex: 1; overflow-y: auto;" id="holdingsListContainer">
+            <!-- Dynamic holdings list -->
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 5: HOLDING DETAILS (تفاصيل الاستثمار المحدد)
+             ================================================================== -->
+        <div class="screen-content" id="screen_holding_details">
+          <div class="app-header">
+            <div class="icon-btn" onclick="navigate('holdings')">🔀</div>
+            <span class="app-title" id="holdingDetailHeader">تفاصيل السهم</span>
+            <div class="icon-btn" id="holdingDetailEditBtn">✎</div>
+          </div>
+
+          <div class="glass-card" style="text-align: center;">
+            <div class="ticker-symbol" id="holdingDetailTicker" style="font-size: 14px; display: inline-block; margin-bottom: 8px;">2222</div>
+            <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;" id="holdingDetailName">أرامكو السعودية</h2>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;" id="holdingDetailSector">قطاع الطاقة</p>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border-top: 1px solid var(--border); padding-top: 12px;">
+              <div>
+                <span class="form-label" style="font-size: 10px;" data-translate="currentPrice">السعر الحالي</span>
+                <span style="font-size: 14px; font-weight: 800; font-family: var(--font-en);" id="holdingDetailPrice">31.20</span>
+              </div>
+              <div>
+                <span class="form-label" style="font-size: 10px;" data-translate="avgCost">متوسط التكلفة</span>
+                <span style="font-size: 14px; font-weight: 800; font-family: var(--font-en);" id="holdingDetailAvgCost">28.40</span>
+              </div>
+              <div>
+                <span class="form-label" style="font-size: 10px;" data-translate="weight">الوزن الحالي</span>
+                <span style="font-size: 14px; font-weight: 800; font-family: var(--font-en);" id="holdingDetailWeight">28%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="form-label" style="margin-bottom: 8px;" data-translate="purchaseLots">عمليات الشراء (Lots)</div>
+            <div style="flex: 1; overflow-y: auto;" id="holdingDetailLotsList">
+              <!-- Dynamically populated transaction lots -->
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-secondary" style="flex: 1;" onclick="viewAllTransactionsForHolding()" data-translate="viewHistory">السجل</button>
+            <button class="btn-primary" style="flex: 1;" id="holdingDetailModelBtn">
+              <span>⚖️</span> <span data-translate="modelBuy">محاكاة شراء</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 6: TRANSACTIONS (سجل العمليات والصفقات التارخية)
+             ================================================================== -->
+        <div class="screen-content" id="screen_transactions">
+          <div class="app-header">
+            <span class="app-title" data-translate="transactionsTitle">سجل العمليات</span>
+            <div class="icon-btn" onclick="navigate('add_transaction')">➕</div>
+          </div>
+
+          <div class="glass-card" style="flex: 1; display: flex; flex-direction: column;">
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <input type="text" class="form-input" id="txnSearchInput" placeholder="البحث برمز السهم..." oninput="renderTransactionsList()" style="padding: 8px 12px; font-size: 13px;">
+            </div>
+            <div style="flex: 1; overflow-y: auto;" id="transactionsFullList">
+              <!-- Chronological list of all lots -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 7: ADD TRANSACTION (إضافة عملية شراء جديدة للتحديث)
+             ================================================================== -->
+        <div class="screen-content" id="screen_add_transaction">
+          <div class="app-header">
+            <div class="icon-btn" onclick="navigate('transactions')">🔀</div>
+            <span class="app-title" id="addTxnScreenTitle">تسجيل عملية</span>
+            <div class="icon-btn" onclick="clearAddTxnForm()">✕</div>
+          </div>
+
+          <div class="glass-card" style="position: relative;">
+            <div class="form-group">
+              <label class="form-label" data-translate="searchTicker">رمز أو اسم الشركة (تداول)</label>
+              <input type="text" class="form-input" id="addTxnTickerInput" placeholder="مثال: 2222 أو أرامكو..." oninput="handleTickerSearch(this.value)">
+              <div class="search-results-dropdown" id="addTxnSearchDropdown"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label class="form-label" data-translate="sharesQty">الكمية (عدد الأسهم)</label>
+                <input type="number" class="form-input" id="addTxnQtyInput" placeholder="100" oninput="updateAddTxnPreview()">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-translate="sharesPrice">سعر الشراء للسهم (SAR)</label>
+                <input type="number" class="form-input" id="addTxnPriceInput" placeholder="31.20" step="0.05" oninput="updateAddTxnPreview()">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" data-translate="purchaseDate">التاريخ</label>
+              <input type="date" class="form-input" id="addTxnDateInput">
+            </div>
+          </div>
+
+          <!-- Dynamic calculation impact preview before saving -->
+          <div class="glass-card" id="addTxnPreviewCard" style="display: none; background: rgba(var(--teal-rgb), 0.05);">
+            <div class="form-label" style="color: var(--teal); margin-bottom: 4px;" data-translate="simulatedImpact">الأثر المتوقع على المحفظة:</div>
+            <div style="font-size: 12px; display: flex; flex-direction: column; gap: 4px;">
+              <div class="between">
+                <span data-translate="avgCostPreview">متوسط التكلفة:</span>
+                <strong id="addTxnPreviewAvgCost">28.40 ← 28.32 SAR</strong>
+              </div>
+              <div class="between">
+                <span data-translate="weightPreview">وزن السهم في المحفظة:</span>
+                <strong id="addTxnPreviewWeight">28% ← 31%</strong>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="margin-top: auto;" onclick="saveTransactionLot()" data-translate="save">حفظ العملية</button>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 8: OPPORTUNITY ENGINE (محرك دراسة الفرص الاستثمارية)
+             ================================================================== -->
+        <div class="screen-content" id="screen_opportunity">
+          <div class="app-header">
+            <span class="app-title" data-translate="oppEngineTitle">محرك الفرص</span>
+            <div class="icon-btn" onclick="showExplainerSheet('opp_engine')">?</div>
+          </div>
+
+          <!-- Amount available to allocate input -->
+          <div class="glass-card" style="text-align: center; padding: 12px 16px;">
+            <span class="form-label" style="font-size: 11px;" data-translate="amountToInvest">المبلغ المتاح للتوزيع (SAR)</span>
+            <div style="font-size: 28px; font-weight: 800; font-family: var(--font-en); margin: 6px 0; color: var(--gold);" id="oppAmountDisplay">5,000</div>
+            <div class="segmented-control" style="margin-top: 10px; margin-bottom: 0;">
+              <div class="segment-tab active" onclick="setQuickOppAmount(1000)">1K</div>
+              <div class="segment-tab" onclick="setQuickOppAmount(5000)">5K</div>
+              <div class="segment-tab" onclick="setQuickOppAmount(10000)">10K</div>
+              <div class="segment-tab" onclick="setQuickOppAmount(20000)">20K</div>
+            </div>
+          </div>
+
+          <!-- Custom Numeric Keypad -->
+          <div class="keypad-grid">
+            <button class="keypad-key" onclick="pressKeypad('1')">1</button>
+            <button class="keypad-key" onclick="pressKeypad('2')">2</button>
+            <button class="keypad-key" onclick="pressKeypad('3')">3</button>
+            <button class="keypad-key" onclick="pressKeypad('4')">4</button>
+            <button class="keypad-key" onclick="pressKeypad('5')">5</button>
+            <button class="keypad-key" onclick="pressKeypad('6')">6</button>
+            <button class="keypad-key" onclick="pressKeypad('7')">7</button>
+            <button class="keypad-key" onclick="pressKeypad('8')">8</button>
+            <button class="keypad-key" onclick="pressKeypad('9')">9</button>
+            <button class="keypad-key" onclick="pressKeypad('.')">.</button>
+            <button class="keypad-key" onclick="pressKeypad('0')">0</button>
+            <button class="keypad-key" onclick="pressKeypad('back')">⌫</button>
+          </div>
+
+          <button class="btn-primary" onclick="runOpportunitySimulation()" data-translate="analyzeOptions">⚖️ تحليل خيارات التوزيع</button>
+        </div>
+
+        <!-- OPPORTUNITY RESULTS SUB-SCREEN (Loaded dynamically after simulation) -->
+        <div class="screen-content" id="screen_opportunity_results">
+          <div class="app-header">
+            <div class="icon-btn" onclick="navigate('opportunity')">🔀</div>
+            <span class="app-title" data-translate="rankedOptions">نتائج التحليل</span>
+            <div class="icon-btn" onclick="showExplainerSheet('impact_method')">?</div>
+          </div>
+
+          <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; text-align: center;" data-translate="rankedSub">
+            تحليل للأثر الرياضي بناءً على مدخلاتك الحالية (وليس نصيحة مالية)
+          </div>
+
+          <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;" id="oppResultsList">
+            <!-- Programmatically ranked securities list -->
+          </div>
+        </div>
+
+        <!-- OPPORTUNITY DETAILS (Individual Candidate impact view) -->
+        <div class="screen-content" id="screen_opportunity_detail">
+          <div class="app-header">
+            <div class="icon-btn" onclick="navigate('opportunity_results')">🔀</div>
+            <span class="app-title" id="oppDetailHeader">تفاصيل الفرصة</span>
+            <div></div>
+          </div>
+
+          <div class="glass-card" style="text-align: center;">
+            <div class="ticker-symbol" id="oppDetailTicker">2222</div>
+            <h2 style="font-size: 18px; font-weight: 800; margin: 4px 0;" id="oppDetailName">أرامكو السعودية</h2>
+            <div style="font-size: 12px; margin-bottom: 14px;" id="oppDetailSector">قطاع الطاقة</div>
+
+            <div style="background: rgba(var(--teal-rgb), 0.05); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: space-around;">
+              <div>
+                <span class="form-label" style="font-size: 10px;" data-translate="mizanScore">مؤشر ميزان</span>
+                <strong style="font-size: 16px; font-family: var(--font-en);" id="oppDetailScoreChange">72 ← 75</strong>
+              </div>
+              <div style="width: 1px; height: 30px; background: var(--border);"></div>
+              <div>
+                <span class="form-label" style="font-size: 10px;" data-translate="sharesCount">عدد الأسهم الجديدة</span>
+                <strong style="font-size: 16px; font-family: var(--font-en);" id="oppDetailSharesSimulated">+160 سهم</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="form-label" style="margin-bottom: 8px;" data-translate="marginalImpactDetail">تفاصيل الأثر الهامشي</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12.5px;">
+              <div class="between">
+                <span data-translate="avgCost">متوسط التكلفة:</span>
+                <strong id="oppDetailAvgCostChange" style="font-family: var(--font-en);">28.40 ← 28.32 SAR</strong>
+              </div>
+              <div class="between">
+                <span data-translate="weight">الوزن في المحفظة:</span>
+                <strong id="oppDetailWeightChange" style="font-family: var(--font-en);">25% ← 28%</strong>
+              </div>
+              <div class="between">
+                <span data-translate="concentrationDelta">التركيز على السهم:</span>
+                <strong id="oppDetailConcentrationDelta">مستقر</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="background: rgba(var(--gold-rgb), 0.04); border-color: rgba(var(--gold-rgb), 0.2);">
+            <div class="form-label" style="color: var(--gold); margin-bottom: 4px;" data-translate="whyThisImpact">لماذا هذا الترتيب؟</div>
+            <p style="font-size: 12px; line-height: 1.5; color: var(--text-secondary);" id="oppDetailRationaleText">
+              هذه الإضافة تزيد من التنوع القطاعي وتساهم في تقليل الفجوة النسبية عن المستهدف دون إحداث مخاطر تركز جديدة.
+            </p>
+          </div>
+
+          <button class="btn-primary" style="margin-top: auto;" id="oppDetailSaveBtn" data-translate="recordLot">سجل العملية كمحاكاة شراء</button>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 9: DIVIDEND CENTER (مركز التوزيعات والأرباح)
+             ================================================================== -->
+        <div class="screen-content" id="screen_dividend_center">
+          <div class="app-header">
+            <span class="app-title" data-translate="dividendCenterTitle">مركز التوزيعات</span>
+            <div></div>
+          </div>
+
+          <div class="glass-card" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 14px; text-align: center;">
+            <div>
+              <span class="form-label" style="font-size: 10px;" data-translate="receivedDividends">المستلمة (تراكمي)</span>
+              <strong style="font-size: 15px; font-family: var(--font-en); color: var(--success);" id="divCenterReceived">1,240 SAR</strong>
+            </div>
+            <div>
+              <span class="form-label" style="font-size: 10px;" data-translate="yieldOnCost">العائد على التكلفة</span>
+              <strong style="font-size: 15px; font-family: var(--font-en); color: var(--gold);" id="divCenterYield">4.82%</strong>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding: 10px 14px;">
+            <div class="between" style="margin-bottom: 6px;">
+              <span class="form-label" style="margin-bottom: 0;" id="divCenterMonthYear">يونيو 2026</span>
+              <span style="font-size: 10px; color: var(--text-secondary);" data-translate="hijriMonth">ذي الحجة 1447</span>
+            </div>
+            <div class="calendar-grid" id="dividendCalendarGrid">
+              <!-- Grid header days (Sun to Sat) -->
+              <span class="calendar-day-header">ح</span><span class="calendar-day-header">ن</span>
+              <span class="calendar-day-header">ث</span><span class="calendar-day-header">ر</span>
+              <span class="calendar-day-header">خ</span><span class="calendar-day-header">ج</span>
+              <span class="calendar-day-header">س</span>
+              <!-- Prepopulated monthly calendar slots dynamically -->
+            </div>
+          </div>
+
+          <div class="glass-card" style="flex: 1; overflow-y: auto;">
+            <span class="form-label" style="margin-bottom: 6px;" data-translate="upcomingPayouts">التوزيعات القادمة</span>
+            <div id="divCenterUpcomingList">
+              <!-- Upcoming list items -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 10: GOALS (الأهداف الاستثمارية)
+             ================================================================== -->
+        <div class="screen-content" id="screen_goals">
+          <div class="app-header">
+            <span class="app-title" data-translate="goalsTitle">أهدافي</span>
+            <div class="icon-btn" onclick="showExplainerSheet('goals')">?</div>
+          </div>
+
+          <div class="glass-card" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;" id="goalsListContainer">
+            <!-- Goal Cards populated via JS -->
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 11: INSIGHTS (رؤى ومؤشر ميزان)
+             ================================================================== -->
+        <div class="screen-content" id="screen_insights">
+          <div class="app-header">
+            <span class="app-title" data-translate="insightsTitle">الرؤى والتحليلات</span>
+            <div></div>
+          </div>
+
+          <div class="glass-card" style="text-align: center; padding: 12px 14px;">
+            <span class="form-label" style="font-size: 11px;" data-translate="mizanScoreBreakdown">تحليل أركان مؤشر ميزان</span>
+            <div style="font-size: 36px; font-weight: 800; font-family: var(--font-en); margin-bottom: 6px;" id="insightsScoreValue">72</div>
+            <span class="stat-badge badge-primary" id="insightsScoreLabel">متوازن (Balanced)</span>
+          </div>
+
+          <!-- 4 Pillars of Mizan Score -->
+          <div class="glass-card" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Pillar 1: Diversification -->
+            <div style="cursor: pointer;" onclick="showExplainerSheet('pillar_div')">
+              <div class="between" style="font-size: 12.5px; font-weight: 700;">
+                <span data-translate="pillarDiv">تنوع الاستثمار</span>
+                <span id="insightsPillarDivValue" style="font-family: var(--font-en);">68 / 100</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="insightsPillarDivFill" style="width: 68%"></div></div>
+            </div>
+
+            <!-- Pillar 2: Concentration Control -->
+            <div style="cursor: pointer;" onclick="showExplainerSheet('pillar_conc')">
+              <div class="between" style="font-size: 12.5px; font-weight: 700;">
+                <span data-translate="pillarConc">ضبط التركز والتحوط</span>
+                <span id="insightsPillarConcValue" style="font-family: var(--font-en);">61 / 100</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="insightsPillarConcFill" style="width: 61%; background-color: var(--gold);"></div></div>
+            </div>
+
+            <!-- Pillar 3: Balance Vs Target -->
+            <div style="cursor: pointer;" onclick="showExplainerSheet('pillar_target')">
+              <div class="between" style="font-size: 12.5px; font-weight: 700;">
+                <span data-translate="pillarTarget">الالتزام بالأوزان المستهدفة</span>
+                <span id="insightsPillarTargetValue" style="font-family: var(--font-en);">80 / 100</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="insightsPillarTargetFill" style="width: 80%"></div></div>
+            </div>
+
+            <!-- Pillar 4: Cost Health -->
+            <div style="cursor: pointer;" onclick="showExplainerSheet('pillar_cost')">
+              <div class="between" style="font-size: 12.5px; font-weight: 700;">
+                <span data-translate="pillarCost">سلامة معدل التكلفة</span>
+                <span id="insightsPillarCostValue" style="font-family: var(--font-en);">77 / 100</span>
+              </div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" id="insightsPillarCostFill" style="width: 77%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             SCREEN 12: SETTINGS (الإعدادات والتفضيلات)
+             ================================================================== -->
+        <div class="screen-content" id="screen_settings">
+          <div class="app-header">
+            <span class="app-title" data-translate="settings">الإعدادات</span>
+            <div></div>
+          </div>
+
+          <div class="glass-card">
+            <span class="form-label" style="margin-bottom: 10px;" data-translate="preferenceLimits">حدود الأمان الافتراضية</span>
+            
+            <div class="form-group">
+              <label class="form-label" style="font-size: 11px;" data-translate="singleLimit">حد تركيز السهم الفردي (%)</label>
+              <input type="number" class="form-input" id="settingSingleLimit" value="25" onchange="saveSettingsThresholds()">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" style="font-size: 11px;" data-translate="sectorLimit">حد تركيز القطاع الفردي (%)</label>
+              <input type="number" class="form-input" id="settingSectorLimit" value="40" onchange="saveSettingsThresholds()">
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <span class="form-label" style="margin-bottom: 8px;" data-translate="appDataTitle">بيانات التطبيق</span>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button class="btn-secondary" style="padding: 8px; font-size: 12.5px;" onclick="exportPortfolioData()" data-translate="exportData">تصدير المحفظة (JSON)</button>
+              <button class="btn-secondary" style="padding: 8px; font-size: 12.5px; border-color: var(--danger); color: var(--danger);" onclick="resetPortfolioData()" data-translate="resetApp">إعادة تعيين المحاكاة</button>
+            </div>
+          </div>
+
+          <div style="text-align: center; font-size: 10.5px; color: var(--text-secondary); line-height: 1.5; padding: 10px 0;">
+            <p>ميزان للتطوير والمحاكاة v1.0.0</p>
+            <p data-translate="pdplDisclaimer">يتوافق هذا النموذج بالكامل مع لوائح حماية البيانات الشخصية KSA PDPL.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Persistent iPhone Bottom Navigation Tabs -->
+      <nav class="phone-nav-bar" id="phoneNavBar">
+        <a class="nav-tab active" onclick="navigate('dashboard')" id="tab_dashboard">
+          <span class="nav-tab-icon">🏠</span>
+          <span data-translate="tabHome">الرئيسية</span>
+        </a>
+        <a class="nav-tab" onclick="navigate('holdings')" id="tab_holdings">
+          <span class="nav-tab-icon">📊</span>
+          <span data-translate="tabHoldings">المحفظة</span>
+        </a>
+        <a class="nav-tab fab-tab" onclick="navigate('opportunity')" id="tab_opportunity">
+          <div class="fab-button">⚖️</div>
+          <span data-translate="tabOpp">الفرص</span>
+        </a>
+        <a class="nav-tab" onclick="navigate('insights')" id="tab_insights">
+          <span class="nav-tab-icon">💡</span>
+          <span data-translate="tabInsights">رؤى</span>
+        </a>
+        <a class="nav-tab" onclick="navigate('settings')" id="tab_more">
+          <span class="nav-tab-icon">⋯</span>
+          <span data-translate="tabSettings">المزيد</span>
+        </a>
+      </nav>
+
+      <!-- Bottom Sheet: Interactive Why/Explainers Sheet -->
+      <div class="bottom-sheet" id="explainerBottomSheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h4 class="sheet-title" id="sheetTitleDisplay">لماذا هذا المؤشر؟</h4>
+          <div class="icon-btn" style="width: 24px; height: 24px; font-size: 11px;" onclick="closeBottomSheet()">✕</div>
+        </div>
+        <p class="sheet-desc" id="sheetDescDisplay">شرح تفصيلي هنا.</p>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<!-- ==========================================================================
+     7. JAVASCRIPT STATE ENGINE & INTERACTIVE FORMULAS
+     ========================================================================== -->
+<script>
+  /* Global localization and configurations */
+  let currentLanguage = 'ar';
+  let currentNumerals = 'western'; // 'western' (0123) or 'eastern' (٠١٢٣)
+  let currentLayout = 'rtl'; // 'rtl' or 'ltr'
+  let currentTheme = 'dark'; // 'dark' or 'light'
+  
+  // App-level state variables
+  let activeScreen = 'splash';
+  let activeHoldingsTab = 'holdings'; // 'holdings', 'sectors', 'watchlist'
+  let oppInputAmount = '5,000';
+  let selectedCandidateTicker = null;
+  let activeOnboardingSlide = 0;
+
+  // Defaults thresholds (can be updated in Settings)
+  let thresholdSingleLimit = 25; // 25% single holding warning
+  let thresholdSectorLimit = 40;  // 40% sector warning
+
+  /* Saudi Tadawul Mock Reference Data (fresh mock prices) */
+  const tickersReference = {
+    "2222": { ticker: "2222", nameAr: "أرامكو السعودية", nameEn: "Saudi Aramco", sectorAr: "الطاقة", sectorEn: "Energy", price: 31.20 },
+    "1120": { ticker: "1120", nameAr: "مصرف الراجحي", nameEn: "Al Rajhi Bank", sectorAr: "البنوك", sectorEn: "Banks", price: 84.10 },
+    "1180": { ticker: "1180", nameAr: "البنك الأهلي السعودي", nameEn: "SNB", sectorAr: "البنوك", sectorEn: "Banks", price: 38.50 },
+    "2010": { ticker: "2010", nameAr: "سابك", nameEn: "SABIC", sectorAr: "المواد الأساسية", sectorEn: "Materials", price: 74.50 },
+    "7010": { ticker: "7010", nameAr: "إس تي سي", nameEn: "stc", sectorAr: "الاتصالات", sectorEn: "Telecom", price: 41.00 },
+    "1211": { ticker: "1211", nameAr: "معادن", nameEn: "Ma'aden", sectorAr: "المواد الأساسية", sectorEn: "Materials", price: 46.80 },
+    "1150": { ticker: "1150", nameAr: "مصرف الإنماء", nameEn: "Alinma Bank", sectorAr: "البنوك", sectorEn: "Banks", price: 33.20 },
+    "2082": { ticker: "2082", nameAr: "أكوا باور", nameEn: "ACWA Power", sectorAr: "المرافق العامة", sectorEn: "Utilities", price: 360.00 },
+    "4300": { ticker: "4300", nameAr: "دار الأركان", nameEn: "Dar Al Arkan", sectorAr: "العقارات", sectorEn: "Real Estate", price: 13.40 },
+    "8210": { ticker: "8210", nameAr: "بوبا العربية", nameEn: "Bupa Arabia", sectorAr: "التأمين", sectorEn: "Insurance", price: 210.00 }
+  };
+
+  /* Default Personas Portfolio Database */
+  const personaPortfolios = {
+    faisal: {
+      nameAr: "فيصل — الموظف المنضبط",
+      nameEn: "Faisal — The Salaryman",
+      experience: "moderate",
+      holdings: {
+        "2222": { ticker: "2222", targetWeight: 0.25 },
+        "1120": { ticker: "1120", targetWeight: 0.20 },
+        "2010": { ticker: "2010", targetWeight: 0.15 },
+        "7010": { ticker: "7010", targetWeight: 0.15 }
+      },
+      lots: [
+        { id: 1, ticker: "2222", quantity: 1500, price: 28.50, date: "2025-10-15" },
+        { id: 2, ticker: "2222", quantity: 500, price: 30.10, date: "2026-02-10" },
+        { id: 3, ticker: "1120", quantity: 400, price: 82.50, date: "2025-11-20" },
+        { id: 4, ticker: "2010", quantity: 300, price: 76.00, date: "2026-01-05" },
+        { id: 5, ticker: "7010", quantity: 500, price: 39.50, date: "2026-03-12" }
+      ],
+      watchlist: ["1180", "1211", "2082"]
+    },
+    noura: {
+      nameAr: "نورة — المستثمرة المبتدئة",
+      nameEn: "Noura — The Cautious Newcomer",
+      experience: "beginner",
+      holdings: {
+        "2222": { ticker: "2222", targetWeight: 0.70 },
+        "1120": { ticker: "1120", targetWeight: 0.20 },
+        "7010": { ticker: "7010", targetWeight: 0.10 }
+      },
+      lots: [
+        { id: 1, ticker: "2222", quantity: 1000, price: 32.80, date: "2025-12-05" },
+        { id: 2, ticker: "1120", quantity: 50, price: 85.00, date: "2026-01-15" },
+        { id: 3, ticker: "7010", quantity: 100, price: 41.50, date: "2026-02-20" }
+      ],
+      watchlist: ["1180", "2010"]
+    },
+    abdulaziz: {
+      nameAr: "عبدالعزيز — المستثمر النشط",
+      nameEn: "Abdulaziz — The Active Self-Director",
+      experience: "advanced",
+      holdings: {
+        "2222": { ticker: "2222", targetWeight: 0.10 },
+        "1120": { ticker: "1120", targetWeight: 0.10 },
+        "1180": { ticker: "1180", targetWeight: 0.10 },
+        "2010": { ticker: "2010", targetWeight: 0.08 },
+        "7010": { ticker: "7010", targetWeight: 0.08 },
+        "1211": { ticker: "1211", targetWeight: 0.08 },
+        "1150": { ticker: "1150", targetWeight: 0.06 },
+        "2082": { ticker: "2082", targetWeight: 0.15 },
+        "4300": { ticker: "4300", targetWeight: 0.05 },
+        "8210": { ticker: "8210", targetWeight: 0.05 }
+      },
+      lots: [
+        { id: 1, ticker: "2222", quantity: 8000, price: 31.50, date: "2025-05-10" },
+        { id: 2, ticker: "1120", quantity: 2000, price: 81.00, date: "2025-06-12" },
+        { id: 3, ticker: "1180", quantity: 4500, price: 37.20, date: "2025-08-01" },
+        { id: 4, ticker: "2010", quantity: 2500, price: 74.00, date: "2025-09-15" },
+        { id: 5, ticker: "7010", quantity: 3000, price: 40.50, date: "2025-10-05" },
+        { id: 6, ticker: "1211", quantity: 4000, price: 45.20, date: "2025-11-12" },
+        { id: 7, ticker: "1150", quantity: 5000, price: 32.80, date: "2025-12-01" },
+        { id: 8, ticker: "2082", quantity: 1000, price: 345.00, date: "2026-01-20" },
+        { id: 9, ticker: "4300", quantity: 15000, price: 12.90, date: "2026-02-15" },
+        { id: 10, ticker: "8210", quantity: 1000, price: 205.00, date: "2026-03-01" }
+      ],
+      watchlist: []
+    },
+    latifa: {
+      nameAr: "لطيفة — المخططة للأهداف",
+      nameEn: "Latifa — The Goal-Oriented Planner",
+      experience: "moderate",
+      holdings: {
+        "2222": { ticker: "2222", targetWeight: 0.15 },
+        "1120": { ticker: "1120", targetWeight: 0.25 },
+        "1180": { ticker: "1180", targetWeight: 0.20 },
+        "2010": { ticker: "2010", targetWeight: 0.15 },
+        "7010": { ticker: "7010", targetWeight: 0.10 },
+        "1211": { ticker: "1211", targetWeight: 0.15 }
+      },
+      lots: [
+        { id: 1, ticker: "2222", quantity: 1000, price: 30.50, date: "2025-08-10" },
+        { id: 2, ticker: "1120", quantity: 600, price: 83.20, date: "2025-09-12" },
+        { id: 3, ticker: "1180", quantity: 1000, price: 36.50, date: "2025-10-15" },
+        { id: 4, ticker: "2010", quantity: 400, price: 75.10, date: "2025-11-18" },
+        { id: 5, ticker: "7010", quantity: 400, price: 41.20, date: "2025-12-05" },
+        { id: 6, ticker: "1211", quantity: 800, price: 47.10, date: "2026-01-10" }
+      ],
+      watchlist: ["2082", "4300"]
+    }
+  };
+
+  /* Local Active User Portfolio (Deep Copy) */
+  let activePortfolio = JSON.parse(JSON.stringify(personaPortfolios.faisal));
+
+  /* Explainer Sheet Content Database */
+  const explainersData = {
+    opp_engine: {
+      titleAr: "كيف يعمل محرك الفرص؟",
+      titleEn: "How does the Opportunity Engine work?",
+      descAr: "تقوم الأداة بمحاكاة شراء افتراضي لكل سهم بقيمة المبلغ الذي أدخلته، وتحسب التغيير المتوقع على متوسط تكلفتك وتركيز المحفظة، وترتيبها لك رياضيًا لمساعدتك على اتخاذ قرار متزن.",
+      descEn: "The tool simulates an allocation of your input amount across each candidate, computing before/after average costs, concentration ratios, and ranking them mathematically to guide your next decision."
+    },
+    impact_method: {
+      titleAr: "منهجية ترتيب الفرص",
+      titleEn: "Opportunity Ranking Methodology",
+      descAr: "نرتب الفرص وفقًا لمعادلة تقيس: (1) تحسن الموازنة تجاه الوزن المستهدف، (2) خفض نسبة التركز، (3) كفاءة متوسط السعر مقارنة بأسعار السوق الحالية.",
+      descEn: "We score and rank candidates based on a composite utility formula: (1) alignment to your target weights, (2) mitigation of single-holding/sector concentration risk, and (3) cost efficiency."
+    },
+    pillar_div: {
+      titleAr: "تنوع المحفظة الاستثمارية",
+      titleEn: "Portfolio Diversification Score",
+      descAr: "مقياس رياضي لمدى توزيع رأس مالك على أوراق مالية متعددة. يعتمد على مؤشر هيرفينداهل-هيرشمان HHI. توزيع الاستثمارات يقلل من مخاطر الهبوط الحاد.",
+      descEn: "Measures capital spread across holdings using the Herfindahl-Hirschman Index (HHI). High scores indicate a healthy, diversified asset distribution that controls single stock shocks."
+    },
+    pillar_conc: {
+      titleAr: "مخاطر التركز الزائد",
+      titleEn: "Concentration Control Score",
+      descAr: "يراقب الحد الأقصى لأي استثمار فردي أو قطاع في المحفظة. يحذر عندما يتجاوز تركيز سهم فردي 25% أو قطاع واحد 40%.",
+      descEn: "Evaluates exposure limits. Triggers alert penalties if any single holding weight exceeds 25% or any single sector weight exceeds 40%."
+    },
+    pillar_target: {
+      titleAr: "الالتزام بالأوزان المستهدفة",
+      titleEn: "Target Weight Alignment Score",
+      descAr: "يقيس مدى قرب النسب الحالية للمحفظة من النسب المستهدفة التي قمت بإعدادها مسبقًا في شاشة الأهداف أو الإعدادات.",
+      descEn: "Measures the variance between your current actual weights and your configured target allocation goals."
+    },
+    pillar_cost: {
+      titleAr: "سلامة معدل التكلفة",
+      titleEn: "Blended Cost Health",
+      descAr: "يقيس نسبة أصول المحفظة التي يتجاوز فيها سعر السوق الحالي متوسط سعر الشراء الفعلي الخاص بك. يعكس صحة مراكز الشراء الخاصة بك.",
+      descEn: "Evaluates cost-basis health by measuring the percentage of portfolio value trading above its weighted average purchase cost."
+    },
+    goals: {
+      titleAr: "التوجيه بالأهداف",
+      titleEn: "Goal-Oriented Allocation",
+      descAr: "ميزة تتيح لك تقسيم الأوزان المستهدفة لتطابق أهدافًا بعينها (مثال: محفظة التقاعد أو تعليم الأبناء)، مما يجعل عملية الإيداع موجهة بغايات واضحة.",
+      descEn: "Enables configuring specific target portfolio weights tied directly to long-term goals (e.g. Retirement, Education) to support disciplined savings."
+    }
+  };
+
+  /* Localized strings database */
+  const translations = {
+    ar: {
+      appName: "ميزان",
+      splashTitle: "ميزان",
+      splashSub: "المساعد الذكي لتوزيع الاستثمارات في السوق السعودي (تداول)",
+      selectPersona: "اختر ملف المستثمر لبدء المحاكاة:",
+      personaFaisalDesc: "موظف منضبط · 5 عمليات شراء",
+      personaNouraDesc: "مبتدئة حذرة · 3 عمليات شراء",
+      personaAzizDesc: "مستثمر نشط · 10 عمليات شراء",
+      personaLatifaDesc: "مخططة أهداف · 6 عمليات شراء",
+      onboarding: "التهيئة",
+      next: "المتابعة",
+      mizanScore: "مؤشر ميزان",
+      scoreDetailsCTA: "▲ انقر لمشاهدة تفاصيل المؤشر",
+      planCTA: "⚖️ خطط إيداعك القادم",
+      sectorAlloc: "توزيع محفظتك بالقطاع",
+      portfolioTitle: "المحفظة",
+      byHolding: "الأسهم",
+      bySector: "القطاعات",
+      watchlist: "المراقبة",
+      totalValue: "إجمالي قيمة المحفظة:",
+      currentPrice: "السعر الحالي",
+      avgCost: "متوسط التكلفة",
+      weight: "الوزن الحالي",
+      purchaseLots: "عمليات الشراء (Lots)",
+      viewHistory: "السجل الفعلي",
+      modelBuy: "محاكاة شراء",
+      transactionsTitle: "سجل العمليات",
+      searchTicker: "رمز أو اسم الشركة (تداول)",
+      sharesQty: "الكمية (عدد الأسهم)",
+      sharesPrice: "سعر الشراء للسهم (SAR)",
+      purchaseDate: "التاريخ",
+      simulatedImpact: "الأثر المتوقع على المحفظة:",
+      avgCostPreview: "متوسط التكلفة:",
+      weightPreview: "وزن السهم في المحفظة:",
+      save: "حفظ العملية",
+      oppEngineTitle: "محرك الفرص",
+      amountToInvest: "المبلغ المتاح للتوزيع (SAR)",
+      analyzeOptions: "⚖️ تحليل خيارات التوزيع",
+      rankedOptions: "نتائج التحليل",
+      rankedSub: "تحليل للأثر الرياضي بناءً على مدخلاتك الحالية (وليس نصيحة مالية)",
+      oppDetailHeader: "تفاصيل الفرصة",
+      scoreChange: "مؤشر ميزان",
+      sharesCount: "عدد الأسهم الجديدة",
+      marginalImpactDetail: "تفاصيل الأثر الهامشي",
+      concentrationDelta: "التركيز على السهم:",
+      whyThisImpact: "لماذا هذا الترتيب؟",
+      recordLot: "سجل العملية كمحاكاة شراء",
+      dividendCenterTitle: "مركز التوزيعات",
+      receivedDividends: "المستلمة (تراكمي)",
+      yieldOnCost: "العائد على التكلفة",
+      hijriMonth: "ذي الحجة 1447",
+      upcomingPayouts: "التوزيعات القادمة",
+      goalsTitle: "أهدافي",
+      insightsTitle: "الرؤى والتحليلات",
+      mizanScoreBreakdown: "تحليل أركان مؤشر ميزان",
+      pillarDiv: "تنوع الاستثمار",
+      pillarConc: "ضبط التركز والتحوط",
+      pillarTarget: "الالتزام بالأوزان المستهدفة",
+      pillarCost: "سلامة معدل التكلفة",
+      settings: "الإعدادات",
+      preferenceLimits: "حدود الأمان الافتراضية",
+      singleLimit: "حد تركيز السهم الفردي (%)",
+      sectorLimit: "حد تركيز القطاع الفردي (%)",
+      appDataTitle: "بيانات التطبيق",
+      exportData: "تصدير المحفظة (JSON)",
+      resetApp: "إعادة تعيين المحاكاة",
+      pdplDisclaimer: "يتوافق هذا النموذج بالكامل مع لوائح حماية البيانات الشخصية KSA PDPL.",
+      tabHome: "الرئيسية",
+      tabHoldings: "المحفظة",
+      tabOpp: "الفرص",
+      tabInsights: "رؤى",
+      tabSettings: "المزيد"
+    },
+    en: {
+      appName: "Mizan",
+      splashTitle: "Mizan",
+      splashSub: "The intelligent allocation companion for Saudi retail investors",
+      selectPersona: "Select a profile to start simulation:",
+      personaFaisalDesc: "Disciplined salaryman · 5 lots",
+      personaNouraDesc: "Cautious beginner · 3 lots",
+      personaAzizDesc: "Active self-director · 10 lots",
+      personaLatifaDesc: "Goal planner · 6 lots",
+      onboarding: "Onboarding",
+      next: "Next",
+      mizanScore: "Mizan Score",
+      scoreDetailsCTA: "▲ Tap to view score breakdown",
+      planCTA: "⚖️ Plan My Next Deposit",
+      sectorAlloc: "Allocation by Sector",
+      portfolioTitle: "Portfolio",
+      byHolding: "Holdings",
+      bySector: "Sectors",
+      watchlist: "Watchlist",
+      totalValue: "Total Portfolio Value:",
+      currentPrice: "Current Price",
+      avgCost: "Avg Cost",
+      weight: "Current Weight",
+      purchaseLots: "Purchase Lots",
+      viewHistory: "View History",
+      modelBuy: "Model Simulation",
+      transactionsTitle: "Transactions",
+      searchTicker: "Security Symbol or Name (Tadawul)",
+      sharesQty: "Quantity (Shares)",
+      sharesPrice: "Share Purchase Price (SAR)",
+      purchaseDate: "Date",
+      simulatedImpact: "Simulated Impact on Portfolio:",
+      avgCostPreview: "Average Cost:",
+      weightPreview: "Holding Weight:",
+      save: "Save Transaction",
+      oppEngineTitle: "Opportunity Engine",
+      amountToInvest: "Amount to Allocate (SAR)",
+      analyzeOptions: "⚖️ Analyze Allocation Options",
+      rankedOptions: "Ranked Options",
+      rankedSub: "Simulated mathematical impact on your portfolio (Not advice)",
+      oppDetailHeader: "Opportunity Detail",
+      scoreChange: "Mizan Score",
+      sharesCount: "New Shares Simulated",
+      marginalImpactDetail: "Marginal Impact Details",
+      concentrationDelta: "Holding Concentration:",
+      whyThisImpact: "Why this rank?",
+      recordLot: "Record Simulated Lot as Transaction",
+      dividendCenterTitle: "Dividend Center",
+      receivedDividends: "Received (Cumulative)",
+      yieldOnCost: "Yield on Cost",
+      hijriMonth: "Dhu al-Hijjah 1447",
+      upcomingPayouts: "Upcoming Payouts",
+      goalsTitle: "My Goals",
+      insightsTitle: "Insights & Analytics",
+      mizanScoreBreakdown: "Mizan Score Pillars",
+      pillarDiv: "Diversification Score",
+      pillarConc: "Concentration Control",
+      pillarTarget: "Target Weight Alignment",
+      pillarCost: "Cost Health Score",
+      settings: "Settings",
+      preferenceLimits: "Safety Parameters",
+      singleLimit: "Max Single Stock Weight (%)",
+      sectorLimit: "Max Single Sector Weight (%)",
+      appDataTitle: "App Data",
+      exportData: "Export Portfolio (JSON)",
+      resetApp: "Reset Simulator State",
+      pdplDisclaimer: "Fully compliant with KSA Personal Data Protection Law (PDPL) regulations.",
+      tabHome: "Home",
+      tabHoldings: "Holdings",
+      tabOpp: "Opportunity",
+      tabInsights: "Insights",
+      tabSettings: "More"
+    }
+  };
+
+  /* List of 12 Mockup screens to pre-populate screens list */
+  const screensListMock = [
+    { id: 'splash', ar: 'ترحيب المستثمر', en: 'Investor Splash' },
+    { id: 'onboarding', ar: 'جولة التهيئة', en: 'Onboarding Slide' },
+    { id: 'dashboard', ar: 'الرئيسية والمؤشر', en: 'Home Score Dashboard' },
+    { id: 'holdings', ar: 'المحفظة والمراقبة', en: 'Holdings List' },
+    { id: 'holding_details', ar: 'تفاصيل سهم معين', en: 'Holding Details' },
+    { id: 'transactions', ar: 'سجل الصفقات', en: 'Transactions History' },
+    { id: 'add_transaction', ar: 'إضافة صفقة شراء', en: 'Add Purchase Lot' },
+    { id: 'opportunity', ar: 'إدخال مبلغ التحليل', en: 'Opportunity Entry' },
+    { id: 'opportunity_results', ar: 'ترتيب الفرص', en: 'Opportunity Results' },
+    { id: 'opportunity_detail', ar: 'أثر الفرصة الهامشي', en: 'Marginal Impact Detail' },
+    { id: 'dividend_center', ar: 'مركز التوزيعات', en: 'Dividend Center' },
+    { id: 'goals', ar: 'تتبع أهداف الادخار', en: 'Saving Goals' }
+  ];
+
+  /* ==========================================================================
+     8. INITIALIZATION & WORKSPACE RENDERERS
+     ========================================================================== */
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Render Screen Selector in Left Sidebar
+    renderScreenSelector();
+    
+    // 2. Pre-populate Local Storage state or Persona defaults
+    if (localStorage.getItem('mizan_active_portfolio')) {
+      activePortfolio = JSON.parse(localStorage.getItem('mizan_active_portfolio'));
+    }
+    
+    // 3. Update active screen initially
+    navigate('splash');
+    
+    // 4. Start system clock on notch
+    updateClock();
+    setInterval(updateClock, 60000);
+  });
+
+  function updateClock() {
+    const now = new Date();
+    let hours = now.getHours();
+    let minutes = now.getMinutes();
+    hours = hours < 10 ? '0' + hours : hours;
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    
+    // Convert numbers if Arabic numeral setting is active
+    let displayTime = `${hours}:${minutes}`;
+    document.getElementById('statusTimeDisplay').textContent = formatNumberString(displayTime);
+  }
+
+  function renderScreenSelector() {
+    const list = document.getElementById('screensSelectorList');
+    list.innerHTML = '';
+    screensListMock.forEach((scr, index) => {
+      const item = document.createElement('div');
+      item.className = `screen-item ${scr.id === activeScreen ? 'active' : ''}`;
+      item.id = `sidebar_selector_${scr.id}`;
+      item.onclick = () => {
+        // Force navigate to that screen
+        navigate(scr.id);
+      };
+      
+      item.innerHTML = `
+        <div>
+          <div class="screen-name-ar">${scr.ar}</div>
+          <div class="screen-name-en">${scr.en}</div>
+        </div>
+        <span class="screen-num">${index + 1}</span>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  /* ==========================================================================
+     9. MATH ENGINE: MIZAN SCORE & OPPORTUNITY SIMULATIONS
+     ========================================================================== */
+  
+  /* Calculate all portfolio values based on active state */
+  function calculatePortfolioDerivedMetrics(portfolio) {
+    let holdingsValues = {};
+    let sectorValues = {};
+    let totalPortfolioValue = 0;
+    
+    // Calculate values per ticker
+    Object.keys(tickersReference).forEach(ticker => {
+      // Find all purchase lots for this ticker
+      const lots = portfolio.lots.filter(l => l.ticker === ticker);
+      const qty = lots.reduce((sum, current) => sum + current.quantity, 0);
+      
+      if (qty > 0) {
+        const ref = tickersReference[ticker];
+        const value = qty * ref.price;
+        holdingsValues[ticker] = {
+          ticker: ticker,
+          qty: qty,
+          value: value,
+          avgCost: lots.reduce((sum, current) => sum + (current.quantity * current.price), 0) / qty,
+          currentPrice: ref.price,
+          nameAr: ref.nameAr,
+          nameEn: ref.nameEn,
+          sectorAr: ref.sectorAr,
+          sectorEn: ref.sectorEn
+        };
+        totalPortfolioValue += value;
+        
+        // Sum sectors
+        const sectorKey = ref.sectorAr; // Default Ar key
+        sectorValues[sectorKey] = (sectorValues[sectorKey] || 0) + value;
+      }
+    });
+
+    // Calculate weights
+    Object.keys(holdingsValues).forEach(ticker => {
+      holdingsValues[ticker].weight = totalPortfolioValue > 0 ? (holdingsValues[ticker].value / totalPortfolioValue) : 0;
+    });
+
+    let sectorWeights = {};
+    Object.keys(sectorValues).forEach(sect => {
+      sectorWeights[sect] = totalPortfolioValue > 0 ? (sectorValues[sect] / totalPortfolioValue) : 0;
+    });
+
+    return {
+      holdingsValues,
+      sectorWeights,
+      totalPortfolioValue
+    };
+  }
+
+  /* Compute Mizan 4-Pillar Score (0-100) */
+  function calculateMizanScore(portfolio) {
+    const derived = calculatePortfolioDerivedMetrics(portfolio);
+    const totalVal = derived.totalPortfolioValue;
+    
+    if (totalVal === 0) {
+      return { score: 50, divScore: 50, concScore: 50, targetScore: 50, costScore: 50 };
+    }
+
+    // 1. Diversification (Based on inverse HHI)
+    let hhi = 0;
+    const tickerKeys = Object.keys(derived.holdingsValues);
+    tickerKeys.forEach(ticker => {
+      const w = derived.holdingsValues[ticker].weight;
+      hhi += w * w;
+    });
+    // HHI = 1 (worst, 1 holding), HHI <= 0.15 (good)
+    let divScore = Math.round(100 * (1 - (hhi - 0.1) / 0.9));
+    divScore = Math.max(20, Math.min(100, divScore));
+
+    // 2. Concentration Control (Penalize if exceeds configured limits)
+    let maxWeight = 0;
+    tickerKeys.forEach(t => {
+      if (derived.holdingsValues[t].weight > maxWeight) maxWeight = derived.holdingsValues[t].weight;
+    });
+    
+    let maxSectorWeight = 0;
+    Object.keys(derived.sectorWeights).forEach(s => {
+      if (derived.sectorWeights[s] > maxSectorWeight) maxSectorWeight = derived.sectorWeights[s];
+    });
+
+    const limitSingleDecimal = thresholdSingleLimit / 100;
+    const limitSectorDecimal = thresholdSectorLimit / 100;
+
+    let singlePenalty = Math.max(0, maxWeight - limitSingleDecimal) * 200;
+    let sectorPenalty = Math.max(0, maxSectorWeight - limitSectorDecimal) * 100;
+    
+    let concScore = Math.round(100 - singlePenalty - sectorPenalty);
+    concScore = Math.max(10, Math.min(100, concScore));
+
+    // 3. Alignment to Target Weights
+    let absoluteDeviationSum = 0;
+    let weightAssignedHoldingsCount = 0;
+    
+    tickerKeys.forEach(ticker => {
+      const currentW = derived.holdingsValues[ticker].weight;
+      const targetW = (portfolio.holdings[ticker] && portfolio.holdings[ticker].targetWeight) || 0;
+      absoluteDeviationSum += Math.abs(currentW - targetW);
+      if (targetW > 0) weightAssignedHoldingsCount++;
+    });
+
+    let targetScore = 100;
+    if (weightAssignedHoldingsCount > 0) {
+      targetScore = Math.round(100 - (absoluteDeviationSum * 50));
+      targetScore = Math.max(15, Math.min(100, targetScore));
+    }
+
+    // 4. Cost health (percentage of holdings value trading above average purchase cost)
+    let valueTradingAboveAvgCost = 0;
+    tickerKeys.forEach(t => {
+      const h = derived.holdingsValues[t];
+      if (h.currentPrice >= h.avgCost) {
+        valueTradingAboveAvgCost += h.value;
+      }
+    });
+    let costScore = totalVal > 0 ? Math.round((valueTradingAboveAvgCost / totalVal) * 100) : 50;
+    costScore = Math.max(30, Math.min(100, costScore));
+
+    // Blended final Mizan Score
+    const finalScore = Math.round(
+      0.35 * divScore + 
+      0.30 * concScore + 
+      0.20 * targetScore + 
+      0.15 * costScore
+    );
+
+    return {
+      score: finalScore,
+      divScore,
+      concScore,
+      targetScore,
+      costScore
+    };
+  }
+
+  /* Run Opportunity Engine Scenario Calculations */
+  function simulateOpportunityAllocation(portfolio, investAmount) {
+    const currentMetrics = calculatePortfolioDerivedMetrics(portfolio);
+    const beforeScoreObj = calculateMizanScore(portfolio);
+    
+    let candidatesList = [];
+
+    // Evaluate all candidates: Existing holdings + Watchlist
+    const allCandidates = new Set([
+      ...Object.keys(portfolio.holdings),
+      ...portfolio.watchlist
+    ]);
+
+    allCandidates.forEach(ticker => {
+      const ref = tickersReference[ticker];
+      if (!ref) return;
+
+      const price = ref.price;
+      const sharesToBuy = Math.floor(investAmount / price);
+
+      if (sharesToBuy === 0) return; // Not enough capital for 1 share
+
+      // Create simulated copy of portfolio lots
+      let simulatedLots = JSON.parse(JSON.stringify(portfolio.lots));
+      simulatedLots.push({
+        id: 9999, // Simulated flag ID
+        ticker: ticker,
+        quantity: sharesToBuy,
+        price: price,
+        date: new Date().toISOString().split('T')[0]
+      });
+
+      // Simulated state config
+      let simulatedHoldings = JSON.parse(JSON.stringify(portfolio.holdings));
+      if (!simulatedHoldings[ticker]) {
+        simulatedHoldings[ticker] = { ticker: ticker, targetWeight: 0.10 }; // default mock target for new holding
+      }
+
+      const simulatedPortfolio = {
+        holdings: simulatedHoldings,
+        lots: simulatedLots,
+        watchlist: portfolio.watchlist
+      };
+
+      const afterMetrics = calculatePortfolioDerivedMetrics(simulatedPortfolio);
+      const afterScoreObj = calculateMizanScore(simulatedPortfolio);
+
+      const scoreDelta = afterScoreObj.score - beforeScoreObj.score;
+
+      // Avg Cost delta evaluation
+      const currentAvgCost = currentMetrics.holdingsValues[ticker] ? currentMetrics.holdingsValues[ticker].avgCost : 0;
+      const afterAvgCost = afterMetrics.holdingsValues[ticker].avgCost;
+      let costStatus = "neutral";
+      if (currentAvgCost > 0) {
+        if (afterAvgCost < currentAvgCost) costStatus = "improved";
+        else if (afterAvgCost > currentAvgCost) costStatus = "increased";
+      }
+
+      // Weight impact
+      const beforeWeight = currentMetrics.holdingsValues[ticker] ? currentMetrics.holdingsValues[ticker].weight : 0;
+      const afterWeight = afterMetrics.holdingsValues[ticker].weight;
+
+      // Composite Opportunity Impact Score computation
+      let impactScore = 50; 
+      impactScore += scoreDelta * 3; // rewards positive score movements
+      
+      if (costStatus === "improved") impactScore += 15; // bonus for lowering cost basis
+      if (costStatus === "increased") impactScore -= 5; 
+
+      // Penalize if the simulated buy pushes asset concentration beyond threshold limit
+      if (afterWeight > (thresholdSingleLimit / 100)) {
+        impactScore -= 30;
+      }
+
+      impactScore = Math.max(10, Math.min(99, Math.round(impactScore)));
+
+      candidatesList.push({
+        ticker: ticker,
+        nameAr: ref.nameAr,
+        nameEn: ref.nameEn,
+        sectorAr: ref.sectorAr,
+        sectorEn: ref.sectorEn,
+        price: price,
+        sharesSimulated: sharesToBuy,
+        impactScore: impactScore,
+        beforeScore: beforeScoreObj.score,
+        afterScore: afterScoreObj.score,
+        scoreDelta: scoreDelta,
+        beforeAvgCost: currentAvgCost,
+        afterAvgCost: afterAvgCost,
+        beforeWeight: beforeWeight,
+        afterWeight: afterWeight,
+        costStatus: costStatus
+      });
+    });
+
+    // Rank candidate list by impact score in descending order
+    candidatesList.sort((a, b) => b.impactScore - a.impactScore);
+
+    return candidatesList;
+  }
+
+  /* ==========================================================================
+     10. EMULATOR ROUTING & NAVIGATION
+     ========================================================================== */
+  function navigate(screenId) {
+    activeScreen = screenId;
+    
+    // Clear all active classes and reset styling properties
+    const screens = document.querySelectorAll('.screen-content');
+    screens.forEach(s => {
+      s.classList.remove('active-screen');
+      s.style.display = 'none';
+      s.style.opacity = 0;
+    });
+    
+    // Mark target screen active
+    const targetScreen = document.getElementById(`screen_${screenId}`);
+    if (targetScreen) {
+      targetScreen.classList.add('active-screen');
+      targetScreen.style.display = 'flex';
+    }
+    
+    // Manage Left Sidebar Screen Selector highlights
+    const items = document.querySelectorAll('.screen-item');
+    items.forEach(item => item.classList.remove('active'));
+    
+    const sidebarSelector = document.getElementById(`sidebar_selector_${screenId}`);
+    if (sidebarSelector) {
+      sidebarSelector.classList.add('active');
+    }
+
+    // Hide or show bottom Navigation menu bar inside phone
+    const phoneNav = document.getElementById('phoneNavBar');
+    const authScreens = ['splash', 'onboarding'];
+    
+    if (authScreens.includes(screenId)) {
+      phoneNav.style.display = 'none';
+    } else {
+      phoneNav.style.display = 'flex';
+      
+      // Update nav tab highlights
+      const tabs = document.querySelectorAll('.nav-tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      
+      if (screenId === 'dashboard') document.getElementById('tab_dashboard').classList.add('active');
+      else if (screenId === 'holdings' || screenId === 'holding_details') document.getElementById('tab_holdings').classList.add('active');
+      else if (screenId === 'opportunity' || screenId === 'opportunity_results' || screenId === 'opportunity_detail') document.getElementById('tab_opportunity').classList.add('active');
+      else if (screenId === 'insights') document.getElementById('tab_insights').classList.add('active');
+      else if (screenId === 'settings' || screenId === 'transactions' || screenId === 'dividend_center' || screenId === 'goals') document.getElementById('tab_more').classList.add('active');
+    }
+
+    // Load data specific to each screen as it renders
+    handleScreenDataLoad(screenId);
+    
+    // Smooth fade transition using GSAP
+    gsap.fromTo(`#screen_${screenId}`, { opacity: 0 }, { opacity: 1, duration: 0.25 });
+  }
+
+  function handleScreenDataLoad(screenId) {
+    const derived = calculatePortfolioDerivedMetrics(activePortfolio);
+    const scoreObj = calculateMizanScore(activePortfolio);
+
+    switch(screenId) {
+      case 'dashboard':
+        updateDashboardScreen(derived, scoreObj);
+        break;
+      case 'holdings':
+        updateHoldingsScreen(derived);
+        break;
+      case 'transactions':
+        renderTransactionsList();
+        break;
+      case 'insights':
+        updateInsightsScreen(scoreObj);
+        break;
+      case 'dividend_center':
+        renderDividendCenter();
+        break;
+      case 'goals':
+        renderGoalsScreen(derived);
+        break;
+    }
+  }
+
+  /* ==========================================================================
+     11. SCREEN DYNAMIC RENDERING INTERFACES
+     ========================================================================== */
+
+  /* 11.1 Dashboard Screen Updating */
+  function updateDashboardScreen(derived, scoreObj) {
+    // Score updates
+    const scoreVal = document.getElementById('dashboardScoreValue');
+    const scoreLbl = document.getElementById('dashboardScoreLabel');
+    const circle = document.getElementById('dashboardScoreCircle');
+    
+    scoreVal.textContent = formatNumberString(scoreObj.score);
+    
+    // Determine category text translation
+    if (scoreObj.score >= 80) {
+      scoreLbl.textContent = currentLanguage === 'ar' ? 'متزن وموزع' : 'Optimal Balance';
+      scoreLbl.style.color = 'var(--success)';
+      circle.style.stroke = 'var(--success)';
+    } else if (scoreObj.score >= 60) {
+      scoreLbl.textContent = currentLanguage === 'ar' ? 'متوازن' : 'Balanced';
+      scoreLbl.style.color = 'var(--teal)';
+      circle.style.stroke = 'var(--teal)';
+    } else {
+      scoreLbl.textContent = currentLanguage === 'ar' ? 'متركز (مخاطرة)' : 'Concentrated';
+      scoreLbl.style.color = 'var(--gold)';
+      circle.style.stroke = 'var(--gold)';
+    }
+
+    // Set Radial Gauge stroke-dashoffset
+    const circumference = 377; // 2 * pi * r
+    const offset = circumference - (scoreObj.score / 100) * circumference;
+    circle.style.strokeDashoffset = offset;
+
+    // Build Concentration Warning Banner Alerts
+    const alertsContainer = document.getElementById('dashboardAlertsContainer');
+    alertsContainer.innerHTML = '';
+    
+    let hasAlert = false;
+    
+    // Single holding alerts check
+    Object.keys(derived.holdingsValues).forEach(ticker => {
+      const h = derived.holdingsValues[ticker];
+      const limitPct = thresholdSingleLimit;
+      if (h.weight > (limitPct / 100)) {
+        hasAlert = true;
+        const banner = document.createElement('div');
+        banner.className = 'alert-banner';
+        banner.style.cursor = 'pointer';
+        banner.onclick = () => {
+          viewHoldingDetails(ticker);
+        };
+        banner.innerHTML = `
+          <span class="alert-banner-icon">⚠️</span>
+          <span>
+            ${currentLanguage === 'ar' 
+              ? `سهم <strong>${h.nameAr}</strong> يمثل ${formatNumberString(Math.round(h.weight * 100))}% من المحفظة (أعلى من الحد المقبول ${formatNumberString(limitPct)}%)`
+              : `<strong>${h.nameEn}</strong> represents ${Math.round(h.weight * 100)}% of your portfolio (Limit ${limitPct}%)`
+            }
+          </span>
+        `;
+        alertsContainer.appendChild(banner);
+      }
+    });
+
+    // Donut SVG Allocation drawing
+    drawDonutChart(derived);
+  }
+
+  /* Donut SVG drawer helper */
+  function drawDonutChart(derived) {
+    const svg = document.getElementById('dashboardDonutSVG');
+    const legend = document.getElementById('dashboardDonutLegend');
+    svg.innerHTML = '';
+    legend.innerHTML = '';
+
+    const colorsList = ['#10a39a', '#d4af37', '#92aba8', '#1e5f64', '#e2ddd0', '#a87f18'];
+    
+    // Calculate sectors data
+    let sectors = [];
+    Object.keys(derived.sectorWeights).forEach((sector, idx) => {
+      sectors.push({
+        name: sector,
+        weight: derived.sectorWeights[sector],
+        color: colorsList[idx % colorsList.length]
+      });
+    });
+
+    if (sectors.length === 0) return;
+
+    let cumulativePercentage = 0;
+    
+    sectors.forEach(s => {
+      const pct = s.weight * 100;
+      
+      // Arc coordinates
+      const x1 = 50 + 40 * Math.cos(2 * Math.PI * cumulativePercentage);
+      const y1 = 50 + 40 * Math.sin(2 * Math.PI * cumulativePercentage);
+      cumulativePercentage += s.weight;
+      const x2 = 50 + 40 * Math.cos(2 * Math.PI * cumulativePercentage);
+      const y2 = 50 + 40 * Math.sin(2 * Math.PI * cumulativePercentage);
+      
+      const largeArc = s.weight > 0.5 ? 1 : 0;
+      
+      const pathData = `
+        M ${x1} ${y1}
+        A 40 40 0 ${largeArc} 1 ${x2} ${y2}
+      `;
+      
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', pathData);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', s.color);
+      path.setAttribute('stroke-width', '16');
+      svg.appendChild(path);
+
+      // Render legend row
+      const row = document.createElement('div');
+      row.className = 'between';
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="width:8px; height:8px; border-radius:2px; background:${s.color};"></span>
+          <span>${s.name}</span>
+        </div>
+        <strong style="font-family: var(--font-en);">${formatNumberString(Math.round(pct))}%</strong>
+      `;
+      legend.appendChild(row);
+    });
+  }
+
+  /* 11.2 Holdings List Screen Updating */
+  function switchHoldingsTab(tabId) {
+    activeHoldingsTab = tabId;
+    document.getElementById('holdingsTabHoldings').classList.remove('active');
+    document.getElementById('holdingsTabSectors').classList.remove('active');
+    document.getElementById('holdingsTabWatchlist').classList.remove('active');
+
+    if (tabId === 'holdings') document.getElementById('holdingsTabHoldings').classList.add('active');
+    else if (tabId === 'sectors') document.getElementById('holdingsTabSectors').classList.add('active');
+    else if (tabId === 'watchlist') document.getElementById('holdingsTabWatchlist').classList.add('active');
+
+    const derived = calculatePortfolioDerivedMetrics(activePortfolio);
+    updateHoldingsScreen(derived);
+  }
+
+  function updateHoldingsScreen(derived) {
+    // Total value display
+    document.getElementById('holdingsTotalValueDisplay').textContent = formatNumberString(Math.round(derived.totalPortfolioValue).toLocaleString()) + " SAR";
+
+    const container = document.getElementById('holdingsListContainer');
+    container.innerHTML = '';
+
+    if (activeHoldingsTab === 'holdings') {
+      // By individual holdings
+      const tickers = Object.keys(derived.holdingsValues);
+      if (tickers.length === 0) {
+        container.innerHTML = `<p style="text-align:center; padding:20px; font-size:13px; color:var(--text-secondary);" data-translate="noHoldings">لا يوجد أسهم مضافة بعد.</p>`;
+        return;
+      }
+      
+      tickers.forEach(t => {
+        const h = derived.holdingsValues[t];
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.onclick = () => {
+          viewHoldingDetails(t);
+        };
+        
+        // P/L color evaluation
+        const gainPct = Math.round(((h.currentPrice - h.avgCost) / h.avgCost) * 100);
+        const gainClass = gainPct >= 0 ? 'change-up' : 'change-down';
+        const gainPrefix = gainPct >= 0 ? '▲' : '▼';
+
+        item.innerHTML = `
+          <div class="list-meta">
+            <span class="list-title">${currentLanguage === 'ar' ? h.nameAr : h.nameEn}</span>
+            <span class="list-sub">${h.ticker} · ${currentLanguage === 'ar' ? h.sectorAr : h.sectorEn}</span>
+          </div>
+          <div class="list-values">
+            <span class="list-val-primary">${formatNumberString(Math.round(h.value).toLocaleString())} SAR</span>
+            <span class="list-val-secondary ${gainClass}">${gainPrefix} ${formatNumberString(Math.abs(gainPct))}%</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+    } else if (activeHoldingsTab === 'sectors') {
+      // By Sector weights
+      Object.keys(derived.sectorWeights).forEach(secName => {
+        const weight = derived.sectorWeights[secName];
+        const pct = Math.round(weight * 100);
+        
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.style.cursor = 'default';
+        item.innerHTML = `
+          <div class="list-meta" style="flex: 1; margin-right: 8px;">
+            <div class="between">
+              <span class="list-title">${secName}</span>
+              <span class="list-val-primary" style="font-size:13px;">${formatNumberString(pct)}%</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width: ${pct}%; background-color: ${pct > thresholdSectorLimit ? 'var(--gold)' : 'var(--teal)'}"></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+    } else if (activeHoldingsTab === 'watchlist') {
+      // Watchlist tab
+      if (activePortfolio.watchlist.length === 0) {
+        container.innerHTML = `
+          <div class="watchlist-empty">
+            <p data-translate="watchlistEmpty">قائمة المراقبة فارغة.</p>
+            <p style="font-size:11px; margin-top:4px;" data-translate="watchlistTip">أضف شركات للمراقبة لدراسة أثر إيداعاتك عليها قبل الشراء.</p>
+          </div>
+        `;
+        return;
+      }
+
+      activePortfolio.watchlist.forEach(t => {
+        const ref = tickersReference[t];
+        if (!ref) return;
+
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.style.cursor = 'default';
+        item.innerHTML = `
+          <div class="list-meta" style="flex:1;">
+            <span class="list-title">${currentLanguage === 'ar' ? ref.nameAr : ref.nameEn}</span>
+            <span class="list-sub">${ref.ticker} · ${currentLanguage === 'ar' ? ref.sectorAr : ref.sectorEn}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end;">
+            <span class="list-val-primary">${formatNumberString(ref.price.toFixed(2))} SAR</span>
+            <div class="watchlist-item-actions">
+              <button class="control-btn" style="padding: 4px 8px; font-size:10.5px;" onclick="modelInvestmentFromWatchlist('${t}')">⚖️ محاكاة</button>
+              <button class="control-btn" style="padding: 4px 6px; font-size:10.5px; border-color:var(--danger); color:var(--danger);" onclick="removeFromWatchlist('${t}')">✕</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+  }
+
+  /* 11.3 Holding Detail Screen */
+  function viewHoldingDetails(ticker) {
+    const derived = calculatePortfolioDerivedMetrics(activePortfolio);
+    const h = derived.holdingsValues[ticker];
+    if (!h) return;
+
+    selectedCandidateTicker = ticker;
+
+    document.getElementById('holdingDetailTicker').textContent = h.ticker;
+    document.getElementById('holdingDetailName').textContent = currentLanguage === 'ar' ? h.nameAr : h.nameEn;
+    document.getElementById('holdingDetailSector').textContent = currentLanguage === 'ar' ? h.sectorAr : h.sectorEn;
+    
+    document.getElementById('holdingDetailPrice').textContent = formatNumberString(h.currentPrice.toFixed(2));
+    document.getElementById('holdingDetailAvgCost').textContent = formatNumberString(h.avgCost.toFixed(2));
+    document.getElementById('holdingDetailWeight').textContent = formatNumberString(Math.round(h.weight * 100)) + "%";
+
+    // Prefill button triggers
+    document.getElementById('holdingDetailModelBtn').onclick = () => {
+      navigate('opportunity');
+      setQuickOppAmount(5000); // Default simulation prefill
+    };
+
+    // Render lots for this holding
+    const lotsList = document.getElementById('holdingDetailLotsList');
+    lotsList.innerHTML = '';
+    
+    const lots = activePortfolio.lots.filter(l => l.ticker === ticker);
+    lots.forEach(lot => {
+      const item = document.createElement('div');
+      item.className = 'list-item';
+      item.style.cursor = 'default';
+      
+      // Calculate individual lot gain
+      const lotGainPct = Math.round(((h.currentPrice - lot.price) / lot.price) * 100);
+      const gainClass = lotGainPct >= 0 ? 'change-up' : 'change-down';
+
+      item.innerHTML = `
+        <div class="list-meta">
+          <span class="list-title" style="font-family: var(--font-en); font-weight: 700;">${formatNumberString(lot.quantity)} سهم @ ${formatNumberString(lot.price.toFixed(2))}</span>
+          <span class="list-sub">${formatNumberString(lot.date)}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="list-val-secondary ${gainClass}">${lotGainPct >= 0 ? '▲' : '▼'} ${formatNumberString(Math.abs(lotGainPct))}%</span>
+          <button class="icon-btn" style="width:24px; height:24px; font-size:10px; border-color:var(--danger); color:var(--danger);" onclick="deleteTransactionLot(${lot.id})">✕</button>
+        </div>
+      `;
+      lotsList.appendChild(item);
+    });
+
+    navigate('holding_details');
+  }
+
+  function deleteTransactionLot(lotId) {
+    activePortfolio.lots = activePortfolio.lots.filter(l => l.id !== lotId);
+    saveAndRefreshState();
+    
+    // Check if there are still lots for this holding
+    const derived = calculatePortfolioDerivedMetrics(activePortfolio);
+    if (selectedCandidateTicker && derived.holdingsValues[selectedCandidateTicker]) {
+      viewHoldingDetails(selectedCandidateTicker);
+    } else {
+      navigate('holdings');
+    }
+  }
+
+  /* 11.4 Full Transactions List Screen */
+  function renderTransactionsList() {
+    const list = document.getElementById('transactionsFullList');
+    list.innerHTML = '';
+    
+    const searchVal = document.getElementById('txnSearchInput').value.trim();
+    
+    // Sort lots chronologically (latest first)
+    const sortedLots = [...activePortfolio.lots].sort((a,b) => b.date.localeCompare(a.date));
+
+    sortedLots.forEach(lot => {
+      const ref = tickersReference[lot.ticker];
+      if (!ref) return;
+
+      // Filter
+      if (searchVal && !lot.ticker.includes(searchVal) && !ref.nameAr.includes(searchVal) && !ref.nameEn.toLowerCase().includes(searchVal.toLowerCase())) {
+        return;
+      }
+
+      const item = document.createElement('div');
+      item.className = 'list-item';
+      item.style.cursor = 'default';
+      
+      const totalCost = lot.quantity * lot.price;
+
+      item.innerHTML = `
+        <div class="list-meta">
+          <span class="list-title">${currentLanguage === 'ar' ? ref.nameAr : ref.nameEn} <span class="ticker-symbol">${lot.ticker}</span></span>
+          <span class="list-sub">${formatNumberString(lot.quantity)} سهم @ ${formatNumberString(lot.price.toFixed(2))} SAR</span>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end;">
+          <span class="list-val-primary" style="font-size:12.5px;">${formatNumberString(Math.round(totalCost).toLocaleString())} SAR</span>
+          <span class="list-sub">${formatNumberString(lot.date)}</span>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  /* 11.5 Add Transaction form inputs & predictive impact preview */
+  let addTxnSelectedTicker = null;
+
+  function handleTickerSearch(query) {
+    const dropdown = document.getElementById('addTxnSearchDropdown');
+    dropdown.innerHTML = '';
+
+    if (!query) {
+      dropdown.style.display = 'none';
+      return;
+    }
+
+    let matches = [];
+    Object.keys(tickersReference).forEach(ticker => {
+      const ref = tickersReference[ticker];
+      if (ticker.includes(query) || ref.nameAr.includes(query) || ref.nameEn.toLowerCase().includes(query.toLowerCase())) {
+        matches.push(ref);
+      }
+    });
+
+    if (matches.length === 0) {
+      dropdown.style.display = 'none';
+      return;
+    }
+
+    matches.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'search-result-item';
+      row.onclick = () => {
+        selectTickerForAddTxn(m);
+      };
+      row.innerHTML = `
+        <span>${currentLanguage === 'ar' ? m.nameAr : m.nameEn} (${m.ticker})</span>
+        <span class="list-sub">${m.price.toFixed(2)} SAR</span>
+      `;
+      dropdown.appendChild(row);
+    });
+
+    dropdown.style.display = 'block';
+  }
+
+  function selectTickerForAddTxn(ref) {
+    addTxnSelectedTicker = ref.ticker;
+    document.getElementById('addTxnTickerInput').value = `${currentLanguage === 'ar' ? ref.nameAr : ref.nameEn} (${ref.ticker})`;
+    document.getElementById('addTxnSearchDropdown').style.display = 'none';
+    
+    // Set current price as default inside price field
+    document.getElementById('addTxnPriceInput').value = ref.price;
+    updateAddTxnPreview();
+  }
+
+  function updateAddTxnPreview() {
+    const previewCard = document.getElementById('addTxnPreviewCard');
+    if (!addTxnSelectedTicker) {
+      previewCard.style.display = 'none';
+      return;
+    }
+
+    const qty = parseFloat(document.getElementById('addTxnQtyInput').value);
+    const price = parseFloat(document.getElementById('addTxnPriceInput').value);
+
+    if (isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0) {
+      previewCard.style.display = 'none';
+      return;
+    }
+
+    // Run preview math
+    const derived = calculatePortfolioDerivedMetrics(activePortfolio);
+    const currentHolding = derived.holdingsValues[addTxnSelectedTicker];
+    const currentAvgCost = currentHolding ? currentHolding.avgCost : 0;
+    
+    // Simulate new lot
+    let simulatedLots = JSON.parse(JSON.stringify(activePortfolio.lots));
+    simulatedLots.push({
+      id: 999,
+      ticker: addTxnSelectedTicker,
+      quantity: qty,
+      price: price,
+      date: '2026-06-04'
+    });
+
+    const simulatedPortfolio = {
+      holdings: activePortfolio.holdings,
+      lots: simulatedLots,
+      watchlist: activePortfolio.watchlist
+    };
+    
+    const simulatedMetrics = calculatePortfolioDerivedMetrics(simulatedPortfolio);
+    const simulatedHolding = simulatedMetrics.holdingsValues[addTxnSelectedTicker];
+    
+    const beforeAvgCostTxt = currentAvgCost > 0 ? `${currentAvgCost.toFixed(2)}` : '0.00';
+    
+    document.getElementById('addTxnPreviewAvgCost').textContent = formatNumberString(`${beforeAvgCostTxt} ← ${simulatedHolding.avgCost.toFixed(2)} SAR`);
+    document.getElementById('addTxnPreviewWeight').textContent = formatNumberString(`${Math.round((currentHolding ? currentHolding.weight : 0)*100)}% ← ${Math.round(simulatedHolding.weight*100)}%`);
+    
+    previewCard.style.display = 'block';
+  }
+
+  function saveTransactionLot() {
+    if (!addTxnSelectedTicker) {
+      alert(currentLanguage === 'ar' ? 'الرجاء اختيار ورقة مالية' : 'Please select a security symbol');
+      return;
+    }
+
+    const qty = parseFloat(document.getElementById('addTxnQtyInput').value);
+    const price = parseFloat(document.getElementById('addTxnPriceInput').value);
+    let date = document.getElementById('addTxnDateInput').value;
+
+    if (isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0) {
+      alert(currentLanguage === 'ar' ? 'الرجاء تعبئة بيانات الكمية والسعر بشكل صحيح' : 'Please enter valid quantity and price values');
+      return;
+    }
+
+    if (!date) {
+      date = new Date().toISOString().split('T')[0];
+    }
+
+    // Append lot
+    const newLotId = activePortfolio.lots.length > 0 ? Math.max(...activePortfolio.lots.map(l => l.id)) + 1 : 1;
+    activePortfolio.lots.push({
+      id: newLotId,
+      ticker: addTxnSelectedTicker,
+      quantity: qty,
+      price: price,
+      date: date
+    });
+
+    // Make sure it is in holdings config too
+    if (!activePortfolio.holdings[addTxnSelectedTicker]) {
+      activePortfolio.holdings[addTxnSelectedTicker] = { ticker: addTxnSelectedTicker, targetWeight: 0.10 };
+    }
+
+    // Clean up watchlist if it was there
+    activePortfolio.watchlist = activePortfolio.watchlist.filter(t => t !== addTxnSelectedTicker);
+
+    saveAndRefreshState();
+    clearAddTxnForm();
+    navigate('holdings');
+  }
+
+  function clearAddTxnForm() {
+    addTxnSelectedTicker = null;
+    document.getElementById('addTxnTickerInput').value = '';
+    document.getElementById('addTxnQtyInput').value = '';
+    document.getElementById('addTxnPriceInput').value = '';
+    document.getElementById('addTxnDateInput').value = '';
+    document.getElementById('addTxnPreviewCard').style.display = 'none';
+  }
+
+  /* 11.6 Opportunity Engine Simulation results & detail view */
+  function setQuickOppAmount(val) {
+    oppInputAmount = val.toLocaleString();
+    document.getElementById('oppAmountDisplay').textContent = formatNumberString(oppInputAmount);
+    
+    // Toggle active segment tab
+    const tabs = document.querySelectorAll('#screen_opportunity .segment-tab');
+    tabs.forEach(t => t.classList.remove('active'));
+    
+    if (val === 1000) tabs[0].classList.add('active');
+    else if (val === 5000) tabs[1].classList.add('active');
+    else if (val === 10000) tabs[2].classList.add('active');
+    else if (val === 20000) tabs[3].classList.add('active');
+  }
+
+  function pressKeypad(key) {
+    let clean = oppInputAmount.replace(/,/g, '');
+    
+    if (key === 'back') {
+      clean = clean.slice(0, -1);
+      if (clean === '') clean = '0';
+    } else {
+      if (clean === '0') clean = '';
+      clean += key;
+    }
+
+    // Format
+    const val = parseFloat(clean);
+    if (!isNaN(val)) {
+      oppInputAmount = clean.includes('.') ? clean : val.toLocaleString();
+    } else {
+      oppInputAmount = '0';
+    }
+    
+    document.getElementById('oppAmountDisplay').textContent = formatNumberString(oppInputAmount);
+  }
+
+  function runOpportunitySimulation() {
+    const rawVal = parseFloat(oppInputAmount.replace(/,/g, ''));
+    if (isNaN(rawVal) || rawVal <= 0) {
+      alert(currentLanguage === 'ar' ? 'الرجاء إدخال مبلغ صالح للدراسة' : 'Please input a valid simulation amount');
+      return;
+    }
+
+    const results = simulateOpportunityAllocation(activePortfolio, rawVal);
+    const container = document.getElementById('oppResultsList');
+    container.innerHTML = '';
+
+    if (results.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:30px; font-size:13px; color:var(--text-secondary);">
+          ${currentLanguage === 'ar' ? 'المبلغ المدخل غير كافٍ لشراء سهم واحد من أي مرشح.' : 'Input amount is less than 1 share of any candidate.'}
+        </div>
+      `;
+      navigate('opportunity_results');
+      return;
+    }
+
+    results.forEach((res, index) => {
+      const card = document.createElement('div');
+      card.className = 'glass-card ranked-card';
+      card.onclick = () => {
+        viewOpportunityCandidateDetails(res, rawVal);
+      };
+
+      // Color bands for score change
+      const badgeClass = res.scoreDelta >= 0 ? 'badge-primary' : 'badge-gold';
+      const indicatorText = res.scoreDelta >= 0 ? `+${res.scoreDelta}` : `${res.scoreDelta}`;
+
+      card.innerHTML = `
+        <div class="between" style="gap: 12px; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="rank-badge">${index + 1}</div>
+            <div class="list-meta">
+              <span class="list-title">${currentLanguage === 'ar' ? res.nameAr : res.nameEn} <span class="ticker-symbol">${res.ticker}</span></span>
+              <span class="list-sub">${currentLanguage === 'ar' ? res.sectorAr : res.sectorEn}</span>
+            </div>
+          </div>
+          <div style="text-align: left; display: flex; flex-direction: column; align-items: flex-end;">
+            <span class="stat-badge ${badgeClass}">${currentLanguage === 'ar' ? 'الأثر' : 'Impact'} ${res.impactScore}</span>
+            <div style="font-size:10px; color:var(--text-secondary); margin-top:2px; font-family: var(--font-en);">
+              ${currentLanguage === 'ar' ? `المؤشر: ${indicatorText}` : `Score: ${indicatorText}`}
+            </div>
+          </div>
+        </div>
+        <p style="font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 8px;">
+          ${res.scoreDelta >= 0 
+            ? (currentLanguage === 'ar' ? `✅ تحسن التوازن بمعدل ${indicatorText} نقاط.` : `✅ Balance improved by ${indicatorText} points.`)
+            : (currentLanguage === 'ar' ? `⚠️ زيادة تركز المحفظة بمعدل ${indicatorText} نقاط.` : `⚠️ Concentration increased by ${indicatorText} points.`)
+          }
+        </p>
+        <div class="ranked-impact-bar">
+          <div class="ranked-impact-fill" style="width: ${res.impactScore}%;"></div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    navigate('opportunity_results');
+  }
+
+  function viewOpportunityCandidateDetails(candidate, amountInvested) {
+    document.getElementById('oppDetailTicker').textContent = candidate.ticker;
+    document.getElementById('oppDetailName').textContent = currentLanguage === 'ar' ? candidate.nameAr : candidate.nameEn;
+    document.getElementById('oppDetailSector').textContent = currentLanguage === 'ar' ? candidate.sectorAr : candidate.sectorEn;
+    
+    document.getElementById('oppDetailScoreChange').textContent = formatNumberString(`${candidate.beforeScore} ← ${candidate.afterScore}`);
+    document.getElementById('oppDetailSharesSimulated').textContent = formatNumberString(`+${candidate.sharesSimulated} سهم`);
+
+    const costText = candidate.beforeAvgCost > 0 
+      ? `${candidate.beforeAvgCost.toFixed(2)} ← ${candidate.afterAvgCost.toFixed(2)} SAR`
+      : `${candidate.price.toFixed(2)} SAR (جديد)`;
+    
+    document.getElementById('oppDetailAvgCostChange').textContent = formatNumberString(costText);
+    document.getElementById('oppDetailWeightChange').textContent = formatNumberString(`${Math.round(candidate.beforeWeight * 100)}% ← ${Math.round(candidate.afterWeight * 100)}%`);
+
+    // Concentration text evaluation
+    let concText = currentLanguage === 'ar' ? 'مستقر' : 'Stable';
+    if (candidate.afterWeight > (thresholdSingleLimit / 100)) {
+      concText = currentLanguage === 'ar' ? '⚠️ تجاوز حد الأمان' : '⚠️ Limit exceeded';
+    } else if (candidate.afterWeight > candidate.beforeWeight) {
+      concText = currentLanguage === 'ar' ? 'ارتفاع بسيط' : 'Slight increase';
+    }
+    document.getElementById('oppDetailConcentrationDelta').textContent = concText;
+    document.getElementById('oppDetailConcentrationDelta').style.color = candidate.afterWeight > (thresholdSingleLimit / 100) ? 'var(--danger)' : 'var(--text-primary)';
+
+    // Build Rationale text dynamically
+    let rationale = "";
+    if (candidate.scoreDelta >= 0) {
+      rationale = currentLanguage === 'ar'
+        ? `يساهم سهم ${candidate.nameAr} في زيادة توازن المحفظة وتقليل نسبة الانحراف عن المستهدف. كما أن تكلفتك الحالية تدعم الشراء الإضافي.`
+        : `Allocating to ${candidate.nameEn} improves your target weight alignment and does not create concentration breaches.`;
+    } else {
+      rationale = currentLanguage === 'ar'
+        ? `⚠️ يؤدي شراء سهم ${candidate.nameAr} إلى زيادة نسبة التركز على هذا المركز فوق الحد الآمن الموصى به (${thresholdSingleLimit}%).`
+        : `⚠️ Buying ${candidate.nameEn} increases asset concentration beyond your safe warning limit of ${thresholdSingleLimit}%.`;
+    }
+    document.getElementById('oppDetailRationaleText').textContent = rationale;
+
+    // Save as transaction action trigger
+    document.getElementById('oppDetailSaveBtn').onclick = () => {
+      // Create new lot from simulation
+      const newLotId = activePortfolio.lots.length > 0 ? Math.max(...activePortfolio.lots.map(l => l.id)) + 1 : 1;
+      activePortfolio.lots.push({
+        id: newLotId,
+        ticker: candidate.ticker,
+        quantity: candidate.sharesSimulated,
+        price: candidate.price,
+        date: new Date().toISOString().split('T')[0]
+      });
+
+      // Ensure in holdings configuration
+      if (!activePortfolio.holdings[candidate.ticker]) {
+        activePortfolio.holdings[candidate.ticker] = { ticker: candidate.ticker, targetWeight: 0.10 };
+      }
+
+      // Remove from watchlist
+      activePortfolio.watchlist = activePortfolio.watchlist.filter(t => t !== candidate.ticker);
+
+      saveAndRefreshState();
+      alert(currentLanguage === 'ar' ? 'تم تسجيل العملية وحفظها في المحفظة!' : 'Transaction recorded and committed to portfolio!');
+      navigate('holdings');
+    };
+
+    navigate('opportunity_detail');
+  }
+
+  function modelInvestmentFromWatchlist(ticker) {
+    navigate('opportunity');
+    setQuickOppAmount(5000);
+    oppInputAmount = tickersReference[ticker].price.toLocaleString(); // Start prefill
+    pressKeypad(''); 
+  }
+
+  function removeFromWatchlist(ticker) {
+    activePortfolio.watchlist = activePortfolio.watchlist.filter(t => t !== ticker);
+    saveAndRefreshState();
+    switchHoldingsTab('watchlist');
+  }
+
+  /* 11.7 Dividend Center Screen */
+  function renderDividendCenter() {
+    const list = document.getElementById('divCenterUpcomingList');
+    list.innerHTML = '';
+
+    // Mock upcoming calendar payout lots
+    const mockUpcomingDividends = [
+      { ticker: "2222", date: "2026-06-15", amountPerShare: 0.48 },
+      { ticker: "1120", date: "2026-06-22", amountPerShare: 1.15 },
+      { ticker: "7010", date: "2026-07-05", amountPerShare: 0.40 }
+    ];
+
+    const derived = calculatePortfolioDerivedMetrics(activePortfolio);
+    let totalEstimatedAnnual = 0;
+
+    mockUpcomingDividends.forEach(div => {
+      const holding = derived.holdingsValues[div.ticker];
+      if (holding) {
+        const estimatedPayout = holding.qty * div.amountPerShare;
+        totalEstimatedAnnual += estimatedPayout;
+
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.style.cursor = 'default';
+        item.innerHTML = `
+          <div class="list-meta">
+            <span class="list-title">${currentLanguage === 'ar' ? holding.nameAr : holding.nameEn} (${div.ticker})</span>
+            <span class="list-sub">${formatNumberString(div.amountPerShare)} SAR / سهم</span>
+          </div>
+          <div style="text-align: left;">
+            <span class="list-val-primary" style="color:var(--gold); font-size:13px;">+${formatNumberString(Math.round(estimatedPayout))} SAR</span>
+            <span class="list-sub">${formatNumberString(div.date)}</span>
+          </div>
+        `;
+        list.appendChild(item);
+      }
+    });
+
+    // Populate calendar grid days (mock June 2026 calendar starts on Monday 1st)
+    const calendarGrid = document.getElementById('dividendCalendarGrid');
+    // Clear days except headers
+    const headers = calendarGrid.querySelectorAll('.calendar-day-header');
+    calendarGrid.innerHTML = '';
+    headers.forEach(h => calendarGrid.appendChild(h));
+
+    // Append 30 days
+    for (let day = 1; day <= 30; day++) {
+      const dayEl = document.createElement('span');
+      dayEl.className = 'calendar-day';
+      dayEl.textContent = formatNumberString(day);
+
+      // Highlight dividend dates (15th and 22nd represent simulated Aramco/Rajhi payouts)
+      if (day === 15 || day === 22) {
+        dayEl.classList.add('has-dividend');
+        const dot = document.createElement('span');
+        dot.className = 'calendar-day-dot';
+        dayEl.appendChild(dot);
+      }
+
+      calendarGrid.appendChild(dayEl);
+    }
+  }
+
+  /* 11.8 Goals List Screen */
+  function renderGoalsScreen(derived) {
+    const container = document.getElementById('goalsListContainer');
+    container.innerHTML = '';
+
+    // Mock savings/allocation goals matching persona
+    const goalsMock = [
+      { id: 1, nameAr: "صندوق التقاعد", nameEn: "Retirement Goal", targetSAR: 500000, currentPercent: 28, tickers: ["2222", "1120"] },
+      { id: 2, nameAr: "تعليم الأبناء", nameEn: "Children's Education", targetSAR: 200000, currentPercent: 12, tickers: ["7010", "2010"] }
+    ];
+
+    goalsMock.forEach(g => {
+      // Calculate current value of assets belonging to goal
+      let accumulatedGoalValue = 0;
+      g.tickers.forEach(t => {
+        if (derived.holdingsValues[t]) {
+          accumulatedGoalValue += derived.holdingsValues[t].value;
+        }
+      });
+
+      const card = document.createElement('div');
+      card.className = 'glass-card';
+      card.style.cursor = 'default';
+      card.innerHTML = `
+        <div class="between" style="margin-bottom: 6px;">
+          <span style="font-weight: 700; font-size:14px;">${currentLanguage === 'ar' ? g.nameAr : g.nameEn}</span>
+          <span style="font-size: 11px; color:var(--text-secondary);">
+            ${currentLanguage === 'ar' ? `المستهدف: ${formatNumberString(g.targetSAR.toLocaleString())} SAR` : `Target: ${g.targetSAR.toLocaleString()} SAR`}
+          </span>
+        </div>
+        <div class="between" style="font-size:11px; margin-bottom:4px;">
+          <span>${currentLanguage === 'ar' ? 'المبلغ الحالي:' : 'Current Balance:'} <strong style="font-family:var(--font-en);">${formatNumberString(Math.round(accumulatedGoalValue).toLocaleString())} SAR</strong></span>
+          <strong style="font-family:var(--font-en); color:var(--teal);">${formatNumberString(Math.round((accumulatedGoalValue/g.targetSAR)*100))}%</strong>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width: ${(accumulatedGoalValue/g.targetSAR)*100}%"></div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  /* 11.9 Insights Breakdown Score */
+  function updateInsightsScreen(scoreObj) {
+    document.getElementById('insightsScoreValue').textContent = formatNumberString(scoreObj.score);
+    
+    // Set labels
+    const label = document.getElementById('insightsScoreLabel');
+    if (scoreObj.score >= 80) {
+      label.textContent = currentLanguage === 'ar' ? 'متزن وموزع' : 'Optimal Balance';
+      label.className = 'stat-badge badge-primary';
+    } else if (scoreObj.score >= 60) {
+      label.textContent = currentLanguage === 'ar' ? 'متوازن' : 'Balanced';
+      label.className = 'stat-badge badge-primary';
+    } else {
+      label.textContent = currentLanguage === 'ar' ? 'متركز (مخاطرة)' : 'Concentrated';
+      label.className = 'stat-badge badge-gold';
+    }
+
+    // Set Pillar values and progress fills
+    document.getElementById('insightsPillarDivValue').textContent = formatNumberString(`${scoreObj.divScore} / 100`);
+    document.getElementById('insightsPillarDivFill').style.width = `${scoreObj.divScore}%`;
+    document.getElementById('insightsPillarDivFill').style.backgroundColor = scoreObj.divScore < 50 ? 'var(--gold)' : 'var(--teal)';
+
+    document.getElementById('insightsPillarConcValue').textContent = formatNumberString(`${scoreObj.concScore} / 100`);
+    document.getElementById('insightsPillarConcFill').style.width = `${scoreObj.concScore}%`;
+    document.getElementById('insightsPillarConcFill').style.backgroundColor = scoreObj.concScore < 50 ? 'var(--danger)' : (scoreObj.concScore < 75 ? 'var(--gold)' : 'var(--teal)');
+
+    document.getElementById('insightsPillarTargetValue').textContent = formatNumberString(`${scoreObj.targetScore} / 100`);
+    document.getElementById('insightsPillarTargetFill').style.width = `${scoreObj.targetScore}%`;
+    document.getElementById('insightsPillarTargetFill').style.backgroundColor = scoreObj.targetScore < 50 ? 'var(--gold)' : 'var(--teal)';
+
+    document.getElementById('insightsPillarCostValue').textContent = formatNumberString(`${scoreObj.costScore} / 100`);
+    document.getElementById('insightsPillarCostFill').style.width = `${scoreObj.costScore}%`;
+    document.getElementById('insightsPillarCostFill').style.backgroundColor = scoreObj.costScore < 50 ? 'var(--gold)' : 'var(--teal)';
+  }
+
+  /* ==========================================================================
+     12. PERSISTENCE & SETTINGS ACTIONS
+     ========================================================================== */
+  function saveSettingsThresholds() {
+    const single = parseInt(document.getElementById('settingSingleLimit').value);
+    const sector = parseInt(document.getElementById('settingSectorLimit').value);
+
+    if (!isNaN(single) && single > 0) thresholdSingleLimit = single;
+    if (!isNaN(sector) && sector > 0) thresholdSectorLimit = sector;
+
+    saveAndRefreshState();
+  }
+
+  function exportPortfolioData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(activePortfolio, null, 2));
+    const dlAnchorElem = document.createElement('a');
+    dlAnchorElem.setAttribute("href", dataStr);
+    dlAnchorElem.setAttribute("download", `mizan_portfolio_${activeScreen}.json`);
+    dlAnchorElem.click();
+  }
+
+  function resetPortfolioData() {
+    if (confirm(currentLanguage === 'ar' ? 'هل أنت متأكد من إعادة تعيين المحاكاة بالكامل؟' : 'Are you sure you want to reset all simulation data?')) {
+      activePortfolio = JSON.parse(JSON.stringify(personaPortfolios.faisal));
+      saveAndRefreshState();
+      navigate('splash');
+    }
+  }
+
+  function selectPersona(personaId) {
+    activePortfolio = JSON.parse(JSON.stringify(personaPortfolios[personaId]));
+    saveAndRefreshState();
+    
+    // Set setting limits defaults based on personas
+    if (personaId === 'noura') {
+      thresholdSingleLimit = 75; // Noura is highly concentrated on Aramco
+    } else {
+      thresholdSingleLimit = 25;
+    }
+    
+    document.getElementById('settingSingleLimit').value = thresholdSingleLimit;
+    
+    // Navigate to dashboard directly
+    navigate('dashboard');
+  }
+
+  function saveAndRefreshState() {
+    localStorage.setItem('mizan_active_portfolio', JSON.stringify(activePortfolio));
+    // Trigger screen update if active
+    handleScreenDataLoad(activeScreen);
+  }
+
+  /* ==========================================================================
+     13. INTERACTIVE CAROUSELS & BOTTOM SHEET LOGIC
+     ========================================================================== */
+  function nextCarouselSlide() {
+    activeOnboardingSlide = (activeOnboardingSlide + 1) % 3;
+    setCarouselSlide(activeOnboardingSlide);
+  }
+
+  function setCarouselSlide(idx) {
+    activeOnboardingSlide = idx;
+    
+    const slides = document.querySelectorAll('.carousel-slide');
+    slides.forEach((slide, sIdx) => {
+      slide.classList.remove('active-slide');
+      if (sIdx === idx) slide.classList.add('active-slide');
+    });
+
+    const dots = document.querySelectorAll('.indicator-dot');
+    dots.forEach((dot, dIdx) => {
+      dot.classList.remove('active');
+      if (dIdx === idx) dot.classList.add('active');
+    });
+
+    const nextBtn = document.getElementById('onboardingNextBtn');
+    if (idx === 2) {
+      nextBtn.textContent = currentLanguage === 'ar' ? 'الدخول للرئيسية' : 'Enter Dashboard';
+      nextBtn.onclick = () => navigate('dashboard');
+    } else {
+      nextBtn.textContent = currentLanguage === 'ar' ? 'المتابعة' : 'Next';
+      nextBtn.onclick = () => nextCarouselSlide();
+    }
+  }
+
+  function showExplainerSheet(key) {
+    const info = explainersData[key];
+    if (!info) return;
+
+    document.getElementById('sheetTitleDisplay').textContent = currentLanguage === 'ar' ? info.titleAr : info.titleEn;
+    document.getElementById('sheetDescDisplay').textContent = currentLanguage === 'ar' ? info.descAr : info.descEn;
+
+    document.getElementById('sheetBackdrop').classList.add('active');
+    document.getElementById('explainerBottomSheet').classList.add('open');
+  }
+
+  function closeBottomSheet() {
+    document.getElementById('sheetBackdrop').classList.remove('active');
+    document.getElementById('explainerBottomSheet').classList.remove('open');
+  }
+
+  /* ==========================================================================
+     14. GLOBAL LOCALE & STYLE SETTING BINDINGS
+     ========================================================================== */
+  function toggleLayout(dir) {
+    currentLayout = dir;
+    currentLanguage = dir === 'rtl' ? 'ar' : 'en';
+
+    const frame = document.getElementById('iphoneFrame');
+    const workspace = document.getElementById('mizanWorkspace');
+
+    // Toggle layouts class
+    if (dir === 'ltr') {
+      frame.classList.add('ltr-layout');
+      frame.classList.remove('rtl-layout');
+      document.documentElement.setAttribute('lang', 'en');
+      document.documentElement.setAttribute('dir', 'ltr');
+      
+      document.getElementById('btnLTR').classList.add('active');
+      document.getElementById('btnRTL').classList.remove('active');
+    } else {
+      frame.classList.add('rtl-layout');
+      frame.classList.remove('ltr-layout');
+      document.documentElement.setAttribute('lang', 'ar');
+      document.documentElement.setAttribute('dir', 'rtl');
+
+      document.getElementById('btnRTL').classList.add('active');
+      document.getElementById('btnLTR').classList.remove('active');
+    }
+
+    // Apply translations
+    translateUI();
+    
+    // Refresh active screen display
+    handleScreenDataLoad(activeScreen);
+    renderScreenSelector();
+  }
+
+  function toggleTheme(theme) {
+    currentTheme = theme;
+    
+    if (theme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.getElementById('btnThemeLight').classList.add('active');
+      document.getElementById('btnThemeDark').classList.remove('active');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      document.getElementById('btnThemeDark').classList.add('active');
+      document.getElementById('btnThemeLight').classList.remove('active');
+    }
+  }
+
+  function toggleNumerals(numType) {
+    currentNumerals = numType;
+
+    if (numType === 'eastern') {
+      document.getElementById('btnNumEast').classList.add('active');
+      document.getElementById('btnNumWest').classList.remove('active');
+    } else {
+      document.getElementById('btnNumWest').classList.add('active');
+      document.getElementById('btnNumEast').classList.remove('active');
+    }
+
+    // Reload active screens values
+    updateClock();
+    handleScreenDataLoad(activeScreen);
+  }
+
+  /* Helper to format number characters (٠١٢٣ vs 0123) based on settings */
+  function formatNumberString(str) {
+    if (typeof str !== 'string') str = String(str);
+    if (currentNumerals === 'eastern') {
+      const east = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return str.replace(/[0-9]/g, w => east[parseInt(w)]);
+    }
+    return str;
+  }
+
+  /* Multi-lingual Translation Renderer */
+  function translateUI() {
+    const dict = translations[currentLanguage];
+    const els = document.querySelectorAll('[data-translate]');
+    
+    els.forEach(el => {
+      const key = el.getAttribute('data-translate');
+      if (dict[key]) {
+        el.innerHTML = dict[key];
+      }
+    });
+  }
+
+  /* Custom function to view transactions history for active selection */
+  function viewAllTransactionsForHolding() {
+    if (selectedCandidateTicker) {
+      navigate('transactions');
+      document.getElementById('txnSearchInput').value = selectedCandidateTicker;
+      renderTransactionsList();
+    }
+  }
+</script>
+
+</body>
+</html>
