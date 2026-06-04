@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mizan — Low-Fidelity Wireframes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b2b2b; --soft:#7a7a7a; --line:#c9c9c9; --line-2:#e3e3e3;
+    --fill:#ededed; --fill-2:#f5f5f5; --frame:#3a3a3a; --bg:#e8e7e2;
+    --accent:#0a5d59; --gold:#c9a227; --warn:#b4541f;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Tajawal",system-ui,sans-serif;}
+  .pagehead{background:#0f2c2e; color:#fff; padding:42px 26px 36px; text-align:center; border-bottom:5px solid var(--gold);}
+  .pagehead .ar{font-size:34px; font-weight:800; color:var(--gold);}
+  .pagehead h1{margin:6px 0 6px; font-size:28px;}
+  .pagehead p{opacity:.9; max-width:720px; margin:8px auto 0; font-size:15px;}
+  .pagehead .meta{margin-top:16px; font-size:12.5px; opacity:.75;}
+  .legend{background:#fff; border:1px solid var(--line); border-radius:10px; max-width:1180px; margin:26px auto 0;
+    padding:12px 18px; font-size:13px; color:var(--soft); display:flex; gap:22px; flex-wrap:wrap; justify-content:center;}
+  .legend b{color:var(--ink);}
+  .ar-term{color:var(--accent); font-weight:700; direction:rtl; unicode-bidi:isolate;}
+  .grid{max-width:1180px; margin:30px auto; padding:0 22px 90px; display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:34px 26px;}
+  .framewrap{display:flex; flex-direction:column; align-items:center;}
+  .scr-title{font-weight:700; font-size:15px; margin-bottom:3px; text-align:center;}
+  .scr-sub{font-size:12px; color:var(--soft); margin-bottom:12px; text-align:center;}
+  /* phone */
+  .phone{width:300px; height:600px; background:#fff; border:3px solid var(--frame); border-radius:30px;
+    padding:10px 10px 0; position:relative; box-shadow:0 10px 26px rgba(0,0,0,.16); display:flex; flex-direction:column;}
+  .notch{width:90px; height:18px; background:var(--frame); border-radius:0 0 12px 12px; margin:0 auto 6px;}
+  .statusbar{display:flex; justify-content:space-between; font-size:10px; color:var(--soft); padding:0 6px 4px;}
+  .screen{flex:1; overflow:hidden; border:1px dashed var(--line-2); border-radius:8px; padding:10px; position:relative; display:flex; flex-direction:column; gap:8px;}
+  .screen.rtl{direction:rtl; text-align:right;}
+  /* wireframe primitives */
+  .wf-appbar{display:flex; align-items:center; justify-content:space-between; padding-bottom:6px; border-bottom:1px solid var(--line-2);}
+  .wf-title{font-weight:700; font-size:14px;}
+  .wf-ic{width:22px;height:22px;border:1.5px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--soft);}
+  .bar{height:10px;background:var(--fill);border-radius:5px;}
+  .bar.s{width:40%;} .bar.m{width:65%;} .bar.l{width:88%;} .bar.xs{width:25%;}
+  .block{background:var(--fill);border:1px solid var(--line-2);border-radius:8px;}
+  .card{background:var(--fill-2);border:1px solid var(--line-2);border-radius:10px;padding:9px 10px;}
+  .row{display:flex;align-items:center;gap:8px;}
+  .between{display:flex;align-items:center;justify-content:space-between;}
+  .chip{font-size:9.5px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--soft);}
+  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .lbl{font-size:11px;color:var(--soft);}
+  .val{font-size:12px;font-weight:700;}
+  .big{font-size:30px;font-weight:800;letter-spacing:.5px;}
+  .gauge{width:96px;height:96px;border-radius:50%;border:9px solid var(--fill);border-top-color:var(--accent);border-right-color:var(--accent);margin:2px auto;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .donut{width:80px;height:80px;border-radius:50%;
+    background:conic-gradient(var(--accent) 0 38%,#9bbab7 38% 62%,#cfe0de 62% 82%,var(--fill) 82% 100%);}
+  .legend-dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+  .avatar{width:34px;height:34px;border-radius:8px;background:var(--fill);border:1px solid var(--line-2);flex:none;}
+  .btn{background:var(--accent);color:#fff;border-radius:9px;text-align:center;padding:9px;font-size:12.5px;font-weight:700;}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent);}
+  .btn.gold{background:var(--gold);}
+  .alert{background:#fbeee4;border:1px solid #eccbb2;border-radius:9px;padding:8px 10px;font-size:11px;color:var(--warn);}
+  .listrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line-2);}
+  .grow{flex:1;}
+  .tabbar{display:flex;justify-content:space-around;align-items:flex-end;border-top:1px solid var(--line-2);padding:6px 2px 4px;margin-top:auto;background:#fff;}
+  .tabbar .t{font-size:8.5px;color:var(--soft);text-align:center;flex:1;}
+  .tabbar .t .d{width:18px;height:18px;border:1.5px solid var(--line);border-radius:5px;margin:0 auto 2px;}
+  .tabbar .t.on{color:var(--accent);font-weight:700;} .tabbar .t.on .d{border-color:var(--accent);background:#e3efee;}
+  .tabbar .fab .d{width:34px;height:34px;border-radius:50%;background:var(--gold);border:none;margin-top:-18px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;}
+  .pill-prog{height:8px;background:var(--fill);border-radius:5px;overflow:hidden;}
+  .pill-prog > i{display:block;height:100%;background:var(--accent);}
+  .delta-up{color:var(--accent);font-weight:700;font-size:11px;}
+  .delta-dn{color:var(--warn);font-weight:700;font-size:11px;}
+  .field{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--soft);display:flex;justify-content:space-between;align-items:center;}
+  .num-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:auto;}
+  .num-pad span{background:var(--fill-2);border:1px solid var(--line-2);border-radius:7px;text-align:center;padding:7px;font-size:13px;font-weight:600;}
+  .sectionnote{max-width:1180px;margin:0 auto;padding:6px 22px;}
+  .note-card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 18px;font-size:13.5px;color:var(--ink);}
+  .scr-num{display:inline-block;background:var(--accent);color:#fff;border-radius:6px;font-size:11px;padding:1px 7px;margin-right:6px;font-weight:700;}
+  footer{text-align:center;color:var(--soft);font-size:12.5px;padding:30px;}
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <div class="ar">ميزان</div>
+  <h1>Low-Fidelity Wireframes</h1>
+  <p>Greyscale screen blueprints for the core MVP flow — structure, hierarchy, and placement only (no final visual design). Bilingual labels; one RTL example shows the Arabic-first layout.</p>
+  <div class="meta">Wireframes v1.0 · Companion to PRD &amp; UX Architecture v1.0 · 04 June 2026</div>
+</div>
+
+<div class="legend">
+  <span><b>Grey blocks</b> = content placeholders</span>
+  <span><b>Teal</b> = primary action / score</span>
+  <span><b>Gold FAB</b> = Opportunity Engine</span>
+  <span><b>Orange</b> = alerts / negative impact</span>
+  <span>Fidelity: <b>low</b> (layout, not visuals)</span>
+</div>
+
+<div class="grid">
+
+  <!-- 1 DASHBOARD -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">01</span>Dashboard</div>
+    <div class="scr-sub">الرئيسية · home overview</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="wf-title">Mizan</div><div class="row"><div class="wf-ic">🔔</div></div></div>
+        <div class="card" style="text-align:center;">
+          <div class="lbl">Mizan Score · مؤشر ميزان</div>
+          <div class="gauge"><div class="big" style="font-size:24px;">72</div><div class="lbl" style="font-size:9px;">Balanced</div></div>
+          <div class="delta-up">▲ healthy</div>
+        </div>
+        <div class="alert">⚠ Aramco is 28% of portfolio — above your 25% limit</div>
+        <div class="card">
+          <div class="lbl" style="margin-bottom:6px;">Allocation · التوزيع</div>
+          <div class="row"><div class="donut"></div>
+            <div class="grow" style="font-size:10px;line-height:1.7;">
+              <div class="row"><span class="legend-dot" style="background:var(--accent)"></span> Energy 38%</div>
+              <div class="row"><span class="legend-dot" style="background:#9bbab7"></span> Banks 24%</div>
+              <div class="row"><span class="legend-dot" style="background:#cfe0de"></span> Petrochem 20%</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn">⚖ Plan my allocation · خطّط</div>
+        <div class="tabbar">
+          <div class="t on"><div class="d"></div>Home</div>
+          <div class="t"><div class="d"></div>Holdings</div>
+          <div class="t fab"><div class="d">⚖</div>Opp.</div>
+          <div class="t"><div class="d"></div>Insights</div>
+          <div class="t"><div class="d"></div>More</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 HOLDINGS LIST -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">02</span>Holdings List</div>
+    <div class="scr-sub">المحفظة · by holding / sector / watchlist</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="wf-title">Holdings</div><div class="wf-ic">🔍</div></div>
+        <div class="row"><span class="chip on">By holding</span><span class="chip">By sector</span><span class="chip">Watchlist</span></div>
+        <div class="between"><span class="lbl">Total value</span><span class="val">142,500 SAR</span></div>
+        <div class="listrow"><div class="avatar"></div><div class="grow"><div class="bar m"></div><div class="lbl" style="margin-top:4px;">Avg cost 28.4</div></div><div style="text-align:right;"><div class="val">28%</div><div class="delta-up">+6.2%</div></div></div>
+        <div class="listrow"><div class="avatar"></div><div class="grow"><div class="bar s"></div><div class="lbl" style="margin-top:4px;">Avg cost 84.1</div></div><div style="text-align:right;"><div class="val">24%</div><div class="delta-dn">-1.1%</div></div></div>
+        <div class="listrow"><div class="avatar"></div><div class="grow"><div class="bar m"></div><div class="lbl" style="margin-top:4px;">Avg cost 41.0</div></div><div style="text-align:right;"><div class="val">20%</div><div class="delta-up">+2.4%</div></div></div>
+        <div class="listrow"><div class="avatar"></div><div class="grow"><div class="bar s"></div><div class="lbl" style="margin-top:4px;">Avg cost 16.8</div></div><div style="text-align:right;"><div class="val">15%</div><div class="delta-up">+0.9%</div></div></div>
+        <div class="btn ghost">＋ Add holding · إضافة</div>
+        <div class="tabbar">
+          <div class="t"><div class="d"></div>Home</div>
+          <div class="t on"><div class="d"></div>Holdings</div>
+          <div class="t fab"><div class="d">⚖</div>Opp.</div>
+          <div class="t"><div class="d"></div>Insights</div>
+          <div class="t"><div class="d"></div>More</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 HOLDING DETAIL -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">03</span>Holding Detail</div>
+    <div class="scr-sub">avg cost · lots · weight</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="row"><div class="wf-ic">‹</div><div class="wf-title">Aramco</div></div><div class="wf-ic">✎</div></div>
+        <div class="card">
+          <div class="between"><span class="lbl">Price <span class="chip">15-min delay</span></span><span class="val">31.20</span></div>
+          <div class="between" style="margin-top:6px;"><span class="lbl">Avg cost · متوسط التكلفة</span><span class="val">28.40</span></div>
+          <div class="between" style="margin-top:6px;"><span class="lbl">Weight</span><span class="val">28%</span></div>
+        </div>
+        <div class="lbl">Purchase lots · العمليات</div>
+        <div class="listrow"><div class="grow"><div class="bar m"></div></div><div class="lbl">120 @ 27.5</div></div>
+        <div class="listrow"><div class="grow"><div class="bar s"></div></div><div class="lbl">80 @ 29.8</div></div>
+        <div class="listrow"><div class="grow"><div class="bar xs"></div></div><div class="lbl">50 @ 28.1</div></div>
+        <div class="btn ghost">View all transactions</div>
+        <div class="btn gold">⚖ Model adding to this</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 ADD HOLDING / TXN -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">04</span>Add Holding / Lot</div>
+    <div class="scr-sub">العمليات · write form (modal)</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="wf-title">Add transaction</div><div class="wf-ic">✕</div></div>
+        <div class="lbl">Security · الورقة المالية</div>
+        <div class="field">Search Tadawul ticker… <span>🔍</span></div>
+        <div class="lbl">Quantity · الكمية</div>
+        <div class="field">100 <span>▾</span></div>
+        <div class="lbl">Price per share (SAR)</div>
+        <div class="field">28.10 <span>SAR</span></div>
+        <div class="lbl">Date · التاريخ</div>
+        <div class="field">1446/11/20 — 2026/05/18 <span>📅</span></div>
+        <div class="card" style="font-size:11px;"><div class="between"><span class="lbl">New avg cost will be</span><span class="val">28.40 → 28.31</span></div></div>
+        <div class="btn" style="margin-top:auto;">Save · حفظ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 OPP AMOUNT ENTRY -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">05</span>Opportunity — Amount</div>
+    <div class="scr-sub">الفرص · المبلغ · entry</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="wf-title">Opportunity Engine</div><div class="wf-ic">?</div></div>
+        <div class="lbl" style="text-align:center;margin-top:4px;">How much to allocate? · المبلغ المتاح</div>
+        <div class="card" style="text-align:center;"><div class="big">5,000</div><div class="lbl">SAR</div></div>
+        <div class="lbl">Candidates · المرشّحون</div>
+        <div class="row"><span class="chip on">My holdings</span><span class="chip on">Watchlist</span></div>
+        <div class="num-pad">
+          <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          <span>7</span><span>8</span><span>9</span><span>.</span><span>0</span><span>⌫</span>
+        </div>
+        <div class="btn gold">Analyse options · حلّل</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 OPP RESULTS -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">06</span>Opportunity — Ranked Results</div>
+    <div class="scr-sub">ranked by Opportunity Impact</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="row"><div class="wf-ic">‹</div><div class="wf-title">5,000 SAR →</div></div><div class="wf-ic">⤢</div></div>
+        <div class="lbl">Analysis of your inputs — not advice</div>
+        <div class="card"><div class="between"><div class="row"><div class="chip on">1</div><div class="val">Bank X</div></div><div class="delta-up">Impact 9.1</div></div>
+          <div class="lbl" style="margin-top:5px;">Improves balance · lowers concentration</div>
+          <div class="pill-prog" style="margin-top:6px;"><i style="width:91%"></i></div></div>
+        <div class="card"><div class="between"><div class="row"><div class="chip on">2</div><div class="val">Retail Co</div></div><div class="delta-up">Impact 7.4</div></div>
+          <div class="lbl" style="margin-top:5px;">Adds under-weighted sector</div>
+          <div class="pill-prog" style="margin-top:6px;"><i style="width:74%"></i></div></div>
+        <div class="card"><div class="between"><div class="row"><div class="chip">3</div><div class="val">Aramco</div></div><div class="delta-dn">Impact 2.1</div></div>
+          <div class="lbl" style="margin-top:5px;">⚠ worsens concentration</div>
+          <div class="pill-prog" style="margin-top:6px;"><i style="width:21%;background:var(--warn)"></i></div></div>
+        <div class="card" style="border-style:dashed;"><div class="between"><span class="lbl">Split evenly (baseline)</span><span class="chip">neutral</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 CANDIDATE DETAIL -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">07</span>Candidate Detail</div>
+    <div class="scr-sub">before → after · أثر الفرصة</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="row"><div class="wf-ic">‹</div><div class="wf-title">Bank X · +5,000</div></div></div>
+        <div class="card"><div class="lbl">Mizan Score</div>
+          <div class="between"><span class="big" style="font-size:22px;">72</span><span style="font-size:18px;">→</span><span class="big" style="font-size:22px;color:var(--accent)">76</span></div>
+          <div class="delta-up">▲ +4 balance improved</div></div>
+        <div class="card"><div class="between"><span class="lbl">Avg cost</span><span class="val">84.1 → 83.6</span></div>
+          <div class="between" style="margin-top:5px;"><span class="lbl">Weight</span><span class="val">24% → 27%</span></div>
+          <div class="between" style="margin-top:5px;"><span class="lbl">Concentration</span><span class="delta-up">eased ▼</span></div></div>
+        <div class="card" style="font-size:11px;background:#eef6f5;border-color:#cfe6e3;">
+          <b>Why this impact? · لماذا</b><div class="bar l" style="margin-top:6px;"></div><div class="bar m" style="margin-top:5px;"></div></div>
+        <div class="btn ghost" style="margin-top:auto;">Record as transaction</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 MIZAN SCORE -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">08</span>Insights — Mizan Score</div>
+    <div class="scr-sub">رؤى · 4 sub-scores</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="wf-title">Mizan Score</div><div class="wf-ic">?</div></div>
+        <div class="card" style="text-align:center;"><div class="gauge"><div class="big" style="font-size:24px;">72</div></div><div class="lbl">Balanced · متوازن</div></div>
+        <div class="card"><div class="between"><span class="lbl">Diversification</span><span class="val">68</span></div><div class="pill-prog" style="margin-top:5px;"><i style="width:68%"></i></div></div>
+        <div class="card"><div class="between"><span class="lbl">Concentration control</span><span class="val">61</span></div><div class="pill-prog" style="margin-top:5px;"><i style="width:61%;background:var(--warn)"></i></div></div>
+        <div class="card"><div class="between"><span class="lbl">Balance vs target</span><span class="val">80</span></div><div class="pill-prog" style="margin-top:5px;"><i style="width:80%"></i></div></div>
+        <div class="card"><div class="between"><span class="lbl">Cost health</span><span class="val">77</span></div><div class="pill-prog" style="margin-top:5px;"><i style="width:77%"></i></div></div>
+        <div class="lbl" style="text-align:center;">Tap any score to learn why · لماذا</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 MORE -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">09</span>More Menu</div>
+    <div class="scr-sub">المزيد · secondary modules</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>▮▮▮ ▾</span></div>
+      <div class="screen">
+        <div class="wf-appbar"><div class="wf-title">More</div></div>
+        <div class="listrow"><div class="wf-ic">↹</div><div class="grow"><div class="val">Transactions</div><div class="lbl">العمليات</div></div><span>›</span></div>
+        <div class="listrow"><div class="wf-ic">₪</div><div class="grow"><div class="val">Dividend Center <span class="chip">soon</span></div><div class="lbl">الأرباح</div></div><span>›</span></div>
+        <div class="listrow"><div class="wf-ic">◎</div><div class="grow"><div class="val">Goals <span class="chip">soon</span></div><div class="lbl">الأهداف</div></div><span>›</span></div>
+        <div class="listrow"><div class="wf-ic">⚙</div><div class="grow"><div class="val">Settings</div><div class="lbl">الإعدادات</div></div><span>›</span></div>
+        <div class="listrow"><div class="wf-ic">ⓘ</div><div class="grow"><div class="val">Methodology &amp; disclaimers</div><div class="lbl">المنهجية</div></div><span>›</span></div>
+        <div class="tabbar">
+          <div class="t"><div class="d"></div>Home</div>
+          <div class="t"><div class="d"></div>Holdings</div>
+          <div class="t fab"><div class="d">⚖</div>Opp.</div>
+          <div class="t"><div class="d"></div>Insights</div>
+          <div class="t on"><div class="d"></div>More</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 RTL EXAMPLE -->
+  <div class="framewrap">
+    <div class="scr-title"><span class="scr-num">10</span>Dashboard — RTL (Arabic-first)</div>
+    <div class="scr-sub">الرئيسية · mirrored layout</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="statusbar"><span>▾ ▮▮▮</span><span>٩:٤١</span></div>
+      <div class="screen rtl">
+        <div class="wf-appbar"><div class="wf-title">ميزان</div><div class="wf-ic">🔔</div></div>
+        <div class="card" style="text-align:center;">
+          <div class="lbl">مؤشر ميزان</div>
+          <div class="gauge" style="border-top-color:var(--accent);border-left-color:var(--accent);border-right-color:var(--fill);"><div class="big" style="font-size:24px;">٧٢</div><div class="lbl" style="font-size:9px;">متوازن</div></div>
+        </div>
+        <div class="alert">⚠ أرامكو تشكّل ٢٨٪ من محفظتك — أعلى من حدّك ٢٥٪</div>
+        <div class="card">
+          <div class="lbl" style="margin-bottom:6px;">التوزيع</div>
+          <div class="row" style="flex-direction:row-reverse;"><div class="donut"></div>
+            <div class="grow" style="font-size:10px;line-height:1.7;">
+              <div class="row" style="flex-direction:row-reverse;"><span class="legend-dot" style="background:var(--accent)"></span> الطاقة ٣٨٪</div>
+              <div class="row" style="flex-direction:row-reverse;"><span class="legend-dot" style="background:#9bbab7"></span> البنوك ٢٤٪</div>
+            </div>
+          </div>
+        </div>
+        <div class="btn gold">⚖ خطّط استثمارك</div>
+        <div class="tabbar" style="flex-direction:row-reverse;">
+          <div class="t on"><div class="d"></div>الرئيسية</div>
+          <div class="t"><div class="d"></div>المحفظة</div>
+          <div class="t fab"><div class="d">⚖</div>الفرص</div>
+          <div class="t"><div class="d"></div>رؤى</div>
+          <div class="t"><div class="d"></div>المزيد</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="sectionnote">
+  <div class="note-card">
+    <b>Wireframe notes for design hand-off:</b> these are layout blueprints only — spacing, hierarchy, and component placement, not final colour/visual design. Confirmed behaviours embedded: (1) Opportunity Engine reachable from the gold center FAB on every tab; (2) live “new avg cost / Score before→after” feedback on write forms and candidate detail; (3) every metric exposes a “why? / لماذا” explainer; (4) prices always show a freshness chip; (5) results are framed as <i>“analysis of your inputs — not advice,”</i> always including a neutral baseline; (6) full RTL mirroring with Eastern-Arabic numerals option (screen 10). Next step: high-fidelity UI + a clickable prototype.
+  </div>
+</div>
+
+<footer>Mizan (<span class="ar-term">ميزان</span>) · Low-Fidelity Wireframes v1.0 · Tadawul-only · Arabic-first · 04 June 2026</footer>
+
+</body>
+</html>

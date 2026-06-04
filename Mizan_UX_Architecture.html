@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mizan — UX Architecture &amp; Information Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f2c2e; --ink-soft:#33524f; --gold:#c9a227; --teal:#0d7d77;
+    --teal-deep:#0a5d59; --bg:#f6f4ee; --card:#ffffff; --line:#e2ddd0;
+    --warn:#b4541f; --good:#1d7a4d; --rtl:#5b3fa0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Tajawal",system-ui,sans-serif;
+    line-height:1.62; font-size:16px;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px 120px;}
+  header.hero{
+    background:linear-gradient(135deg,var(--teal-deep),var(--ink) 70%);
+    color:#fff; padding:60px 28px 52px; text-align:center;
+    border-bottom:5px solid var(--gold);
+  }
+  header.hero .ar{font-size:40px; font-weight:800; color:var(--gold); letter-spacing:1px;}
+  header.hero h1{margin:6px 0 4px; font-size:34px; letter-spacing:.5px;}
+  header.hero p.tag{font-size:17px; opacity:.92; max-width:780px; margin:14px auto 0;}
+  header.hero .meta{margin-top:24px; font-size:13px; opacity:.8;}
+  .pillbar{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:20px;}
+  .pillbar span{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+    padding:5px 13px; border-radius:30px; font-size:12.5px;}
+  h2{font-size:26px; color:var(--teal-deep); margin:54px 0 6px; padding-top:14px;
+    border-top:2px solid var(--line);}
+  h2 .num{color:var(--gold); font-weight:800; margin-right:10px;}
+  h2 .ar{font-size:17px; color:var(--ink-soft); font-weight:700; float:right; margin-top:9px;}
+  h3{font-size:19px; color:var(--ink); margin:26px 0 6px;}
+  h4{font-size:16px; color:var(--teal-deep); margin:16px 0 4px;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0; padding-left:22px;} li{margin:5px 0;}
+  .ar-term{color:var(--teal); font-weight:700; direction:rtl; unicode-bidi:isolate;}
+  .lead{font-size:17px; color:var(--ink-soft);}
+  table{width:100%; border-collapse:collapse; margin:14px 0; background:var(--card);
+    font-size:13.5px; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  th{background:var(--teal-deep); color:#fff; text-align:left; padding:10px 11px; font-weight:600;}
+  td{padding:9px 11px; border-top:1px solid var(--line); vertical-align:top;}
+  tr:nth-child(even) td{background:#faf8f2;}
+  .card{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--teal);
+    border-radius:10px; padding:16px 20px; margin:14px 0;}
+  .card.gold{border-left-color:var(--gold);}
+  .card.warn{border-left-color:var(--warn);}
+  .toc{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 26px;
+    margin:34px 0; columns:2; column-gap:34px;}
+  .toc a{color:var(--ink); text-decoration:none; display:block; padding:4px 0; font-size:14.5px;
+    border-bottom:1px dashed var(--line);}
+  .toc a:hover{color:var(--gold);}
+  .toc .num{color:var(--gold); font-weight:800; margin-right:8px;}
+  .callout{background:#eef6f5; border:1px solid #cfe6e3; border-radius:10px; padding:14px 18px; margin:14px 0;}
+  .tree{background:#0f2c2e; color:#e9e4d4; font-family:"SF Mono","Consolas",monospace; padding:20px 22px;
+    border-radius:10px; margin:14px 0; font-size:13px; line-height:1.65; overflow-x:auto; white-space:pre;}
+  .tree .root{color:var(--gold); font-weight:700;}
+  .tree .mod{color:#6fd0c7; font-weight:700;}
+  .tree .scr{color:#e9e4d4;}
+  .tree .note{color:#9fb0ad; font-style:italic;}
+  .navbar-demo{display:flex; justify-content:space-around; background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:10px 6px; margin:14px 0; box-shadow:0 4px 14px rgba(0,0,0,.05);}
+  .navbar-demo .tab{text-align:center; font-size:11px; color:var(--ink-soft); flex:1;}
+  .navbar-demo .tab .ic{font-size:20px; display:block; margin-bottom:3px;}
+  .navbar-demo .tab.active{color:var(--teal-deep); font-weight:700;}
+  .navbar-demo .tab.fab .ic{background:var(--gold); color:#fff; width:40px;height:40px;border-radius:50%;
+    line-height:40px; margin:0 auto 3px; font-size:22px;}
+  .req-id{font-family:"SF Mono","Consolas",monospace; font-weight:700; color:var(--teal-deep); white-space:nowrap;}
+  .tag-own{font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; color:#fff; white-space:nowrap;}
+  .o-read{background:var(--teal);} .o-write{background:var(--warn);} .o-derive{background:var(--rtl);} .o-config{background:#6a6a6a;}
+  .legend span{display:inline-block; margin-right:14px; font-size:12.5px;}
+  .flow{background:var(--card); border:1px dashed var(--teal); border-radius:10px; padding:14px 18px; margin:12px 0; font-size:14px;}
+  .flow .arr{color:var(--gold); font-weight:700;}
+  .journey-step{display:grid; grid-template-columns:30px 1fr; gap:12px; margin:6px 0;}
+  .journey-step .dot{width:24px;height:24px;border-radius:50%;background:var(--teal-deep);color:#fff;
+    text-align:center;line-height:24px;font-size:12px;font-weight:700;}
+  footer{text-align:center; color:var(--ink-soft); font-size:13px; margin-top:60px; padding-top:24px; border-top:2px solid var(--line);}
+  @media(max-width:760px){ .toc{columns:1;} h2 .ar{float:none; display:block;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="ar">ميزان</div>
+  <h1>UX Architecture &amp; Information Architecture</h1>
+  <p class="tag">Implementation-ready sitemap, screen hierarchy, navigation model, journey maps, and ownership matrices — derived from the approved Mizan PRD v1.0.</p>
+  <div class="pillbar">
+    <span>8 Modules</span><span>Mobile-first · RTL</span><span>Expo React Native</span>
+    <span>Supabase</span><span>Tab + Stack navigation</span><span>Analytics, not advice</span>
+  </div>
+  <div class="meta">UX Architecture v1.0 · Companion to PRD v1.0 · 04 June 2026</div>
+</header>
+
+<div class="wrap">
+
+<p class="lead" style="margin-top:32px;">This document translates the PRD into a buildable navigation and screen model. Eight modules — <strong>Dashboard, Holdings, Transactions, Opportunity Engine, Dividend Center, Goals, Insights, Settings</strong> — are organised under a 5-tab bottom navigation with a central action for the Opportunity Engine. Every screen is mapped to its data sources, ownership, and inbound/outbound relationships so engineering can scaffold routes directly. Arabic labels are provided per screen for the RTL build.</p>
+
+<div class="callout"><strong>Architecture principle:</strong> The Opportunity Engine (<span class="ar-term">محرّك الفرص</span>) is the product's center of gravity. Navigation is intentionally designed so a user is never more than <strong>one tap</strong> from “where does my next amount go?” — hence its placement as the central floating action in the tab bar.</div>
+
+<!-- TOC -->
+<div class="toc">
+  <a href="#s1"><span class="num">01</span>Sitemap</a>
+  <a href="#s2"><span class="num">02</span>Screen Hierarchy</a>
+  <a href="#s3"><span class="num">03</span>Navigation Structure</a>
+  <a href="#s4"><span class="num">04</span>Screen Relationships</a>
+  <a href="#s5"><span class="num">05</span>Data Flow Between Screens</a>
+  <a href="#s6"><span class="num">06</span>User Journey Maps</a>
+  <a href="#s7"><span class="num">07</span>Feature Mapping Matrix</a>
+  <a href="#s8"><span class="num">08</span>Screen Ownership Matrix</a>
+  <a href="#s9"><span class="num">09</span>Route Map (Dev Reference)</a>
+</div>
+
+<!-- 1 SITEMAP -->
+<h2 id="s1"><span class="num">01</span>Sitemap <span class="ar">خريطة الموقع</span></h2>
+<p>Top-level: Auth flow → App shell (5 tabs) → module stacks. Modules accessible from tabs are bold; modules reached via Dashboard/More are nested.</p>
+<div class="tree"><span class="root">MIZAN APP</span>
+│
+├─ <span class="mod">0. AUTH &amp; ONBOARDING</span> <span class="note">(pre-shell)</span>
+│   ├─ Splash / Language gate (AR default)
+│   ├─ Sign up / Log in (email · phone OTP)
+│   ├─ Onboarding: experience level + guided tour
+│   └─ Risk persona / target profile setup
+│
+├─ <span class="mod">1. DASHBOARD</span>  <span class="note">[Tab 1 · الرئيسية]</span>
+│   ├─ Home overview (Mizan Score, allocation snapshot, alerts)
+│   ├─ Concentration alert detail
+│   └─ Notifications center
+│
+├─ <span class="mod">2. HOLDINGS</span>  <span class="note">[Tab 2 · المحفظة]</span>
+│   ├─ Holdings list (by holding · by sector)
+│   ├─ Holding detail (avg cost, lots, weight)
+│   ├─ Add / edit holding
+│   └─ Watchlist
+│
+├─ <span class="mod">3. OPPORTUNITY ENGINE</span>  <span class="note">[Tab 3 · CENTER FAB · الفرص]</span>
+│   ├─ Amount entry (المبلغ)
+│   ├─ Ranked impact results
+│   ├─ Candidate impact detail (before→after)
+│   ├─ Custom split modeler
+│   └─ Rebalance-by-buying mode <span class="note">(Phase 2)</span>
+│
+├─ <span class="mod">4. INSIGHTS</span>  <span class="note">[Tab 4 · رؤى]</span>
+│   ├─ Mizan Score breakdown (4 sub-scores)
+│   ├─ Allocation &amp; sector analytics
+│   ├─ Explainers hub (“why?” / لماذا)
+│   └─ Cost &amp; concentration trends <span class="note">(Phase 3)</span>
+│
+├─ <span class="mod">5. MORE</span>  <span class="note">[Tab 5 · المزيد]</span>
+│   ├─ <span class="mod">TRANSACTIONS</span> (lot history · العمليات)
+│   │   ├─ Transaction list (filter by holding/date)
+│   │   └─ Add / edit transaction (lot)
+│   ├─ <span class="mod">DIVIDEND CENTER</span> (الأرباح · Phase 3)
+│   │   ├─ Dividend calendar
+│   │   ├─ Dividend per holding
+│   │   └─ Received vs upcoming
+│   ├─ <span class="mod">GOALS</span> (الأهداف · Phase 2)
+│   │   ├─ Goals list
+│   │   ├─ Goal detail (target vs progress)
+│   │   └─ Create / edit goal &amp; target weights
+│   └─ <span class="mod">SETTINGS</span> (الإعدادات)
+│       ├─ Profile &amp; security
+│       ├─ Language &amp; locale (AR/EN · numerals · Hijri)
+│       ├─ Thresholds &amp; score weights
+│       ├─ Notifications
+│       ├─ Privacy &amp; data (export · delete · PDPL)
+│       └─ About · disclaimers · methodology
+</div>
+<p class="card gold"><strong>Phasing note:</strong> Dashboard, Holdings, Transactions, Opportunity Engine (core), Insights (Mizan Score), and Settings are MVP. Goals, Dividend Center, custom split, and rebalance-by-buying are fast-follow per the PRD roadmap, but their IA slots are reserved now to avoid re-architecture.</p>
+
+<!-- 2 SCREEN HIERARCHY -->
+<h2 id="s2"><span class="num">02</span>Screen Hierarchy <span class="ar">التسلسل الهرمي للشاشات</span></h2>
+<p>Three levels: <strong>L1</strong> = tab root (persistent), <strong>L2</strong> = primary screen within a module stack, <strong>L3</strong> = detail/modal pushed on top.</p>
+<table>
+  <tr><th>Module</th><th>L1 (Tab root)</th><th>L2 (Primary)</th><th>L3 (Detail / Modal)</th></tr>
+  <tr><td>Dashboard <span class="ar-term">الرئيسية</span></td><td>Home overview</td><td>Notifications</td><td>Alert detail · Score peek</td></tr>
+  <tr><td>Holdings <span class="ar-term">المحفظة</span></td><td>Holdings list</td><td>Watchlist · Sector view</td><td>Holding detail · Add/Edit holding</td></tr>
+  <tr><td>Opportunity Engine <span class="ar-term">الفرص</span></td><td>Amount entry</td><td>Ranked results</td><td>Candidate detail · Custom split · Confirm-to-save scenario</td></tr>
+  <tr><td>Insights <span class="ar-term">رؤى</span></td><td>Insights home</td><td>Score breakdown · Allocation analytics</td><td>Explainer sheet (per metric)</td></tr>
+  <tr><td>Transactions <span class="ar-term">العمليات</span></td><td>—(under More)</td><td>Transaction list</td><td>Add/Edit transaction · Filters</td></tr>
+  <tr><td>Dividend Center <span class="ar-term">الأرباح</span></td><td>—(under More)</td><td>Calendar · Per-holding</td><td>Dividend detail</td></tr>
+  <tr><td>Goals <span class="ar-term">الأهداف</span></td><td>—(under More)</td><td>Goals list</td><td>Goal detail · Create/Edit goal</td></tr>
+  <tr><td>Settings <span class="ar-term">الإعدادات</span></td><td>—(under More)</td><td>Settings sections</td><td>Each setting editor · Methodology sheet</td></tr>
+</table>
+
+<!-- 3 NAV STRUCTURE -->
+<h2 id="s3"><span class="num">03</span>Navigation Structure <span class="ar">هيكل التنقّل</span></h2>
+
+<h3>3.1 Main navigation — persistent bottom tab bar (RTL-mirrored)</h3>
+<p>Five destinations. The center is a raised action (FAB) launching the Opportunity Engine, signalling it as the primary job-to-be-done. In RTL the order mirrors right-to-left.</p>
+<div class="navbar-demo">
+  <div class="tab active"><span class="ic">🏠</span>Dashboard<br><span class="ar-term">الرئيسية</span></div>
+  <div class="tab"><span class="ic">📊</span>Holdings<br><span class="ar-term">المحفظة</span></div>
+  <div class="tab fab"><span class="ic">⚖</span>Opportunity<br><span class="ar-term">الفرص</span></div>
+  <div class="tab"><span class="ic">💡</span>Insights<br><span class="ar-term">رؤى</span></div>
+  <div class="tab"><span class="ic">⋯</span>More<br><span class="ar-term">المزيد</span></div>
+</div>
+<table>
+  <tr><th>Tab</th><th>Label (AR)</th><th>Lands on</th><th>Why it's top-level</th></tr>
+  <tr><td>Dashboard</td><td><span class="ar-term">الرئيسية</span></td><td>Home overview</td><td>Daily glanceable state: score, alerts, snapshot</td></tr>
+  <tr><td>Holdings</td><td><span class="ar-term">المحفظة</span></td><td>Holdings list</td><td>The user's core data; entry point for edits</td></tr>
+  <tr><td>Opportunity (FAB)</td><td><span class="ar-term">الفرص</span></td><td>Amount entry</td><td>The product's reason to exist — 1 tap away</td></tr>
+  <tr><td>Insights</td><td><span class="ar-term">رؤى</span></td><td>Insights home</td><td>Mizan Score &amp; explainability surface</td></tr>
+  <tr><td>More</td><td><span class="ar-term">المزيد</span></td><td>More menu</td><td>Hub for Transactions, Dividends, Goals, Settings</td></tr>
+</table>
+
+<h3>3.2 Secondary navigation</h3>
+<ul>
+  <li><strong>Segmented controls (in-screen tabs):</strong> Holdings → “By Holding / By Sector / Watchlist”; Opportunity results → “Holdings / Watchlist / Split”; Dividends → “Calendar / By Holding / Received.”</li>
+  <li><strong>“More” list menu:</strong> Transactions, Dividend Center, Goals, Settings, Help/Methodology. Keeps the tab bar to 5 while housing secondary modules.</li>
+  <li><strong>Contextual deep-links:</strong> Dashboard cards and alerts jump directly to the relevant L2/L3 screen (e.g. alert → Holding detail; score card → Score breakdown).</li>
+  <li><strong>Global header actions:</strong> notifications bell (→ Notifications), search (ticker search inside Holdings/Opportunity), language/EN toggle in Settings.</li>
+  <li><strong>Modals &amp; bottom sheets:</strong> Add/edit forms, explainer “why?” sheets, and confirm-save scenario use sheets, not full pushes, to preserve context.</li>
+</ul>
+
+<div class="callout"><strong>RTL behaviour:</strong> entire layout mirrors for Arabic — tab order, back-gesture direction, segmented controls, list chevrons, and progress bars all flip. Numerals follow the user's setting (Eastern ٠١٢٣ / Western 0123).</div>
+
+<!-- 4 SCREEN RELATIONSHIPS -->
+<h2 id="s4"><span class="num">04</span>Screen Relationships <span class="ar">العلاقات بين الشاشات</span></h2>
+<p>How screens connect (→ = navigates to / launches).</p>
+<table>
+  <tr><th>From screen</th><th>Action</th><th>To screen</th></tr>
+  <tr><td>Dashboard › Home</td><td>Tap Mizan Score card</td><td>Insights › Score breakdown</td></tr>
+  <tr><td>Dashboard › Home</td><td>Tap concentration alert</td><td>Holdings › Holding detail</td></tr>
+  <tr><td>Dashboard › Home</td><td>Tap “Plan allocation” CTA</td><td>Opportunity › Amount entry</td></tr>
+  <tr><td>Holdings › List</td><td>Select a holding</td><td>Holdings › Holding detail</td></tr>
+  <tr><td>Holdings › Holding detail</td><td>“View lots / history”</td><td>Transactions › list (filtered)</td></tr>
+  <tr><td>Holdings › Holding detail</td><td>“Model adding to this”</td><td>Opportunity › Amount entry (pre-selected)</td></tr>
+  <tr><td>Holdings › Watchlist</td><td>“Use as candidate”</td><td>Opportunity › results (included)</td></tr>
+  <tr><td>Opportunity › Results</td><td>Select candidate</td><td>Opportunity › Candidate detail (before→after)</td></tr>
+  <tr><td>Opportunity › Candidate detail</td><td>“Save as scenario” / “Record as transaction”</td><td>Transactions › Add transaction (prefilled)</td></tr>
+  <tr><td>Opportunity › Candidate detail</td><td>Tap “why this impact?”</td><td>Insights › Explainer sheet</td></tr>
+  <tr><td>Insights › Score breakdown</td><td>Tap a sub-score</td><td>Explainer sheet (methodology)</td></tr>
+  <tr><td>Goals › Goal detail</td><td>“Contribute toward goal”</td><td>Opportunity › Rebalance-by-buying</td></tr>
+  <tr><td>Dividend Center › Per-holding</td><td>Select holding</td><td>Holdings › Holding detail</td></tr>
+  <tr><td>Any screen</td><td>Notifications bell</td><td>Dashboard › Notifications</td></tr>
+</table>
+
+<!-- 5 DATA FLOW -->
+<h2 id="s5"><span class="num">05</span>Data Flow Between Screens <span class="ar">تدفّق البيانات</span></h2>
+<p>Mizan follows a <strong>single-source-of-truth</strong> model. Supabase stores raw user data (holdings, lots, goals, settings). A pure, unit-tested <strong>Calculation Engine</strong> derives all metrics. Screens are <em>read views</em> over derived state; only forms write.</p>
+
+<div class="flow"><strong>Core write loop:</strong> Add/Edit Holding or Transaction (form) <span class="arr">→</span> Supabase (raw lots) <span class="arr">→</span> Calculation Engine recomputes avg cost · weights · concentration · Mizan Score <span class="arr">→</span> Dashboard · Holdings · Insights re-render from derived store.</div>
+
+<div class="flow"><strong>Opportunity loop:</strong> Amount entry (SAR) + candidate set (Holdings + Watchlist) + latest prices (market-data cache) <span class="arr">→</span> Engine simulates per-candidate before→after <span class="arr">→</span> Ranked results <span class="arr">→</span> Candidate detail <span class="arr">→</span> optional “record as transaction” writes back to Supabase (closing the loop).</div>
+
+<div class="flow"><strong>Market-data flow:</strong> Licensed provider <span class="arr">→</span> Supabase Edge Function (fetch/cache, batched) <span class="arr">→</span> price store with timestamp/delay <span class="arr">→</span> consumed read-only by Holdings, Opportunity, Insights, Dividends. Never blocks; stale data is flagged.</div>
+
+<table>
+  <tr><th>Screen</th><th>Reads from</th><th>Writes to</th><th>Derived (Engine)</th></tr>
+  <tr><td>Dashboard</td><td>Derived store, alerts, prices</td><td>—</td><td>Mizan Score, allocation %, alert flags</td></tr>
+  <tr><td>Holdings list / detail</td><td>Holdings, lots, prices</td><td>—</td><td>Avg cost, weight, sector mix, P/L (info)</td></tr>
+  <tr><td>Add/Edit Holding · Transaction</td><td>Ticker reference data</td><td>Holdings, lots (Supabase)</td><td>triggers full recompute</td></tr>
+  <tr><td>Opportunity Engine</td><td>Holdings, watchlist, prices, targets, thresholds</td><td>Optional scenario / transaction</td><td>Per-candidate before→after, Opportunity Impact, Score delta</td></tr>
+  <tr><td>Insights</td><td>Derived store</td><td>—</td><td>Score sub-scores, trends, explainers</td></tr>
+  <tr><td>Dividend Center</td><td>Holdings, dividend reference data</td><td>(manual dividend entry, Phase 3)</td><td>Received vs upcoming, yield-on-cost (info)</td></tr>
+  <tr><td>Goals</td><td>Goals, derived weights</td><td>Goals, target weights (Supabase)</td><td>Progress vs target, gap analysis</td></tr>
+  <tr><td>Settings</td><td>Profile, prefs</td><td>Profile, thresholds, score weights, locale</td><td>changes re-trigger Score/alerts recompute</td></tr>
+</table>
+
+<!-- 6 JOURNEY MAPS -->
+<h2 id="s6"><span class="num">06</span>User Journey Maps <span class="ar">خرائط رحلة المستخدم</span></h2>
+
+<h3>Journey A — Faisal: monthly allocation (core happy path)</h3>
+<div class="card">
+  <div class="journey-step"><div class="dot">1</div><div><strong>Trigger:</strong> salary arrives; push reminder “time to plan your allocation.” → opens Dashboard.</div></div>
+  <div class="journey-step"><div class="dot">2</div><div><strong>Glance:</strong> Dashboard shows Mizan Score 72, alert “Aramco 28% &gt; limit.” Emotion: aware.</div></div>
+  <div class="journey-step"><div class="dot">3</div><div><strong>Act:</strong> taps center FAB → Opportunity → enters 5,000 SAR.</div></div>
+  <div class="journey-step"><div class="dot">4</div><div><strong>Compare:</strong> ranked results show buying Bank X improves balance most, lowers concentration; Aramco worsens it.</div></div>
+  <div class="journey-step"><div class="dot">5</div><div><strong>Understand:</strong> opens candidate detail — avg cost, weight, Score 72→76, plain-Arabic rationale. Taps “why?”.</div></div>
+  <div class="journey-step"><div class="dot">6</div><div><strong>Decide &amp; record:</strong> decides himself, buys via his broker, returns to “record as transaction.” Portfolio + Score update. Emotion: confident, in control.</div></div>
+</div>
+
+<h3>Journey B — Noura: first-time setup &amp; learning</h3>
+<div class="card">
+  <div class="journey-step"><div class="dot">1</div><div>Installs → Arabic by default → signs up with phone OTP.</div></div>
+  <div class="journey-step"><div class="dot">2</div><div>Onboarding asks experience level (“beginner”) → enables extra explainers.</div></div>
+  <div class="journey-step"><div class="dot">3</div><div>Adds her 3 holdings via ticker search + simple lot entry.</div></div>
+  <div class="journey-step"><div class="dot">4</div><div>Dashboard surfaces a gentle nudge: “70% in one stock — tap to learn what concentration means.”</div></div>
+  <div class="journey-step"><div class="dot">5</div><div>Reads Arabic explainer; understands the risk without jargon. Emotion: capable, not judged.</div></div>
+  <div class="journey-step"><div class="dot">6</div><div>Tries Opportunity with 1,000 SAR; sees how diversifying helps. Habit seed planted.</div></div>
+</div>
+
+<h3>Journey C — Abdulaziz: lump-sum across many positions</h3>
+<div class="card">
+  <div class="journey-step"><div class="dot">1</div><div>Receives dividend cash → opens app → Holdings (15 positions).</div></div>
+  <div class="journey-step"><div class="dot">2</div><div>Opportunity → enters 50,000 SAR → switches to Custom Split modeler.</div></div>
+  <div class="journey-step"><div class="dot">3</div><div>Allocates across banks vs petrochem; sees combined before→after on Score &amp; sector weights.</div></div>
+  <div class="journey-step"><div class="dot">4</div><div>Iterates until satisfied; saves scenario; records executed lots later. Emotion: replaced his spreadsheet.</div></div>
+</div>
+
+<h3>Journey D — Latifa: goal-based contribution (Phase 2)</h3>
+<div class="card">
+  <div class="journey-step"><div class="dot">1</div><div>More → Goals → opens “Kids’ education,” sees progress vs target weights.</div></div>
+  <div class="journey-step"><div class="dot">2</div><div>“Contribute toward goal” → Rebalance-by-buying with 8,000 SAR.</div></div>
+  <div class="journey-step"><div class="dot">3</div><div>Engine distributes to under-weight positions to approach targets without selling.</div></div>
+  <div class="journey-step"><div class="dot">4</div><div>Reviews, records. Emotion: on-track, disciplined.</div></div>
+</div>
+
+<!-- 7 FEATURE MATRIX -->
+<h2 id="s7"><span class="num">07</span>Feature Mapping Matrix <span class="ar">مصفوفة ربط الميزات</span></h2>
+<p>PRD functional requirements (FR) mapped to modules/screens and MVP phase.</p>
+<table>
+  <tr><th>FR</th><th>Feature</th><th>Module</th><th>Primary screen(s)</th><th>Phase</th></tr>
+  <tr><td class="req-id">FR-01</td><td>Auth (email/OTP)</td><td>Auth</td><td>Sign up / Log in</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-02</td><td>Onboarding + tour</td><td>Auth</td><td>Onboarding</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-03</td><td>Risk / target profile</td><td>Auth · Goals</td><td>Profile setup · Goals</td><td>MVP→P2</td></tr>
+  <tr><td class="req-id">FR-04</td><td>Add holding + lots</td><td>Holdings · Transactions</td><td>Add holding · Add transaction</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-05</td><td>Weighted avg cost</td><td>Holdings</td><td>Holding detail · List</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-06</td><td>Edit/delete + recompute</td><td>Holdings · Transactions</td><td>Edit forms</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-07</td><td>Allocation by holding/sector</td><td>Holdings · Insights</td><td>Sector view · Allocation analytics</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-08</td><td>Watchlist</td><td>Holdings</td><td>Watchlist</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-09</td><td>Multiple portfolios</td><td>Holdings · Settings</td><td>Portfolio switcher</td><td>P2</td></tr>
+  <tr><td class="req-id">FR-10</td><td>CSV import</td><td>Transactions · Settings</td><td>Import</td><td>P2</td></tr>
+  <tr><td class="req-id">FR-11–13</td><td>Market data + freshness</td><td>(cross-cutting)</td><td>Holdings · Opportunity · Insights</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-14</td><td>Amount entry</td><td>Opportunity</td><td>Amount entry</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-15</td><td>Per-candidate simulation</td><td>Opportunity</td><td>Results · Candidate detail</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-16</td><td>Ranked + rationale</td><td>Opportunity</td><td>Results</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-17</td><td>Custom split</td><td>Opportunity</td><td>Split modeler</td><td>P2</td></tr>
+  <tr><td class="req-id">FR-18</td><td>Rebalance-by-buying</td><td>Opportunity · Goals</td><td>Rebalance mode</td><td>P2</td></tr>
+  <tr><td class="req-id">FR-19</td><td>Mizan Score</td><td>Insights · Dashboard</td><td>Score breakdown · Home card</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-20</td><td>Score before→after</td><td>Opportunity · Insights</td><td>Candidate detail</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-21</td><td>Concentration alerts</td><td>Dashboard · Insights</td><td>Home · Alert detail</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-22</td><td>“Why?” explainers</td><td>Insights (cross-cutting)</td><td>Explainer sheets</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-23</td><td>Push reminders</td><td>Dashboard · Settings</td><td>Notifications</td><td>MVP→P3</td></tr>
+  <tr><td class="req-id">FR-24</td><td>Persistence &amp; sync</td><td>(cross-cutting)</td><td>all</td><td>MVP</td></tr>
+  <tr><td class="req-id">FR-25</td><td>Export PDF/CSV</td><td>Settings · Insights</td><td>Export</td><td>P2</td></tr>
+  <tr><td class="req-id">—</td><td>Dividend tracking</td><td>Dividend Center</td><td>Calendar · Per-holding</td><td>P3</td></tr>
+</table>
+
+<!-- 8 OWNERSHIP MATRIX -->
+<h2 id="s8"><span class="num">08</span>Screen Ownership Matrix <span class="ar">مصفوفة ملكية الشاشات</span></h2>
+<p>Defines, per screen, the <strong>data ownership role</strong> and the system component responsible — so engineering knows which screens mutate state vs. render derived state, and who owns the contract.</p>
+<p class="legend">
+  <span><span class="tag-own o-write">WRITE</span> mutates raw data</span>
+  <span><span class="tag-own o-read">READ</span> renders stored/derived</span>
+  <span><span class="tag-own o-derive">DERIVE</span> consumes Calc Engine</span>
+  <span><span class="tag-own o-config">CONFIG</span> settings/prefs</span>
+</p>
+<table>
+  <tr><th>Screen</th><th>Owning module</th><th>Data role</th><th>System owner / store</th><th>Key contract</th></tr>
+  <tr><td>Home overview</td><td>Dashboard</td><td><span class="tag-own o-derive">DERIVE</span> <span class="tag-own o-read">READ</span></td><td>Calc Engine + derived store</td><td>Score, alerts, snapshot</td></tr>
+  <tr><td>Notifications</td><td>Dashboard</td><td><span class="tag-own o-read">READ</span></td><td>Notifications service</td><td>reminder + alert feed</td></tr>
+  <tr><td>Holdings list / Sector</td><td>Holdings</td><td><span class="tag-own o-read">READ</span> <span class="tag-own o-derive">DERIVE</span></td><td>Supabase holdings + Engine</td><td>weights, avg cost</td></tr>
+  <tr><td>Holding detail</td><td>Holdings</td><td><span class="tag-own o-read">READ</span> <span class="tag-own o-derive">DERIVE</span></td><td>Supabase + Engine + price cache</td><td>lots, avg cost, weight</td></tr>
+  <tr><td>Add / Edit holding</td><td>Holdings</td><td><span class="tag-own o-write">WRITE</span></td><td>Supabase (holdings, lots)</td><td>validated lot write → recompute</td></tr>
+  <tr><td>Watchlist</td><td>Holdings</td><td><span class="tag-own o-write">WRITE</span> <span class="tag-own o-read">READ</span></td><td>Supabase watchlist</td><td>candidate set for Engine</td></tr>
+  <tr><td>Transaction list</td><td>Transactions</td><td><span class="tag-own o-read">READ</span></td><td>Supabase lots</td><td>chronological lots</td></tr>
+  <tr><td>Add / Edit transaction</td><td>Transactions</td><td><span class="tag-own o-write">WRITE</span></td><td>Supabase lots</td><td>source of avg-cost truth</td></tr>
+  <tr><td>Amount entry</td><td>Opportunity</td><td><span class="tag-own o-read">READ</span></td><td>session state</td><td>amount (SAR) input</td></tr>
+  <tr><td>Ranked results</td><td>Opportunity</td><td><span class="tag-own o-derive">DERIVE</span></td><td>Calc Engine (simulation)</td><td>Opportunity Impact ranking</td></tr>
+  <tr><td>Candidate detail</td><td>Opportunity</td><td><span class="tag-own o-derive">DERIVE</span></td><td>Calc Engine</td><td>before→after, Score delta</td></tr>
+  <tr><td>Custom split / Rebalance</td><td>Opportunity</td><td><span class="tag-own o-derive">DERIVE</span></td><td>Calc Engine + Goals targets</td><td>combined impact</td></tr>
+  <tr><td>Insights home / Score breakdown</td><td>Insights</td><td><span class="tag-own o-derive">DERIVE</span></td><td>Calc Engine</td><td>4 sub-scores + methodology</td></tr>
+  <tr><td>Explainer sheets</td><td>Insights</td><td><span class="tag-own o-read">READ</span></td><td>content store (AR/EN)</td><td>localized explainer copy</td></tr>
+  <tr><td>Dividend calendar / per-holding</td><td>Dividend Center</td><td><span class="tag-own o-read">READ</span> <span class="tag-own o-write">WRITE</span></td><td>dividend ref data + Supabase</td><td>received vs upcoming</td></tr>
+  <tr><td>Goals list / detail</td><td>Goals</td><td><span class="tag-own o-write">WRITE</span> <span class="tag-own o-derive">DERIVE</span></td><td>Supabase goals + Engine</td><td>target weights, progress</td></tr>
+  <tr><td>Settings sections</td><td>Settings</td><td><span class="tag-own o-config">CONFIG</span></td><td>Supabase profile/prefs</td><td>locale, thresholds, score weights</td></tr>
+  <tr><td>Privacy &amp; data</td><td>Settings</td><td><span class="tag-own o-config">CONFIG</span> <span class="tag-own o-write">WRITE</span></td><td>Supabase + auth</td><td>export, delete (PDPL)</td></tr>
+</table>
+
+<!-- 9 ROUTE MAP -->
+<h2 id="s9"><span class="num">09</span>Route Map — Dev Reference <span class="ar">مرجع المسارات</span></h2>
+<p>Suggested Expo Router file-based routes (RTL handled globally via I18nManager). <code>(tabs)</code> is the authenticated shell.</p>
+<div class="tree">app/
+├─ index.tsx                      <span class="note"># splash / language gate</span>
+├─ (auth)/
+│   ├─ login.tsx
+│   ├─ signup.tsx
+│   ├─ onboarding.tsx
+│   └─ profile-setup.tsx
+└─ (tabs)/
+    ├─ _layout.tsx                <span class="note"># bottom tab bar + center FAB</span>
+    ├─ dashboard/
+    │   ├─ index.tsx              <span class="note"># home overview</span>
+    │   ├─ notifications.tsx
+    │   └─ alert/[id].tsx
+    ├─ holdings/
+    │   ├─ index.tsx              <span class="note"># list (segmented: holding/sector/watchlist)</span>
+    │   ├─ [id].tsx               <span class="note"># holding detail</span>
+    │   └─ edit/[id].tsx          <span class="note"># add/edit (modal)</span>
+    ├─ opportunity/
+    │   ├─ index.tsx              <span class="note"># amount entry</span>
+    │   ├─ results.tsx
+    │   ├─ candidate/[ticker].tsx
+    │   └─ split.tsx              <span class="note"># custom split / rebalance (P2)</span>
+    ├─ insights/
+    │   ├─ index.tsx
+    │   └─ score.tsx
+    └─ more/
+        ├─ index.tsx             <span class="note"># More menu</span>
+        ├─ transactions/index.tsx + edit/[id].tsx
+        ├─ dividends/index.tsx   <span class="note"># P3</span>
+        ├─ goals/index.tsx + [id].tsx   <span class="note"># P2</span>
+        └─ settings/index.tsx + [section].tsx
+</div>
+
+<div class="card gold" style="margin-top:30px;">
+  <strong>Hand-off checklist for design &amp; engineering:</strong> (1) 5-tab shell with center FAB → Opportunity; (2) RTL mirroring globally; (3) all derived metrics from one Calc Engine module; (4) forms are the only WRITE surfaces; (5) market data is read-only &amp; timestamped; (6) reserve Goals/Dividends/Split IA slots now; (7) every metric screen links to an AR/EN explainer; (8) no “buy/sell” verbs anywhere — “model,” “analyse,” “record” only.
+</div>
+
+<footer>
+  Mizan (<span class="ar-term">ميزان</span>) · UX Architecture v1.0 · Companion to PRD v1.0 · Saudi Arabia · Tadawul-only · Arabic-first<br>
+  Decision-support analytics — not investment advice, not a brokerage. · 04 June 2026
+</footer>
+
+</div>
+</body>
+</html>
