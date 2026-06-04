@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mizan — Product Requirements Document (PRD)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f2c2e; --ink-soft:#33524f; --gold:#c9a227; --teal:#0d7d77;
+    --teal-deep:#0a5d59; --bg:#f6f4ee; --card:#ffffff; --line:#e2ddd0;
+    --warn:#b4541f; --good:#1d7a4d; --rtl:#5b3fa0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Tajawal",system-ui,sans-serif;
+    line-height:1.62; font-size:16px;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 28px 120px;}
+  header.hero{
+    background:linear-gradient(135deg,var(--teal-deep),var(--ink) 70%);
+    color:#fff; padding:64px 28px 56px; text-align:center;
+    border-bottom:5px solid var(--gold);
+  }
+  header.hero .ar{font-size:46px; font-weight:700; color:var(--gold); letter-spacing:1px;}
+  header.hero h1{margin:6px 0 4px; font-size:40px; letter-spacing:.5px;}
+  header.hero p.tag{font-size:18px; opacity:.92; max-width:760px; margin:14px auto 0;}
+  header.hero .meta{margin-top:26px; font-size:13px; opacity:.8; letter-spacing:.5px;}
+  .pillbar{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:22px;}
+  .pillbar span{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+    padding:5px 13px; border-radius:30px; font-size:12.5px;}
+  h2{font-size:27px; color:var(--teal-deep); margin:54px 0 6px; padding-top:14px;
+    border-top:2px solid var(--line);}
+  h2 .num{color:var(--gold); font-weight:700; margin-right:10px;}
+  h2 .ar{font-size:18px; color:var(--ink-soft); font-weight:600; float:right; margin-top:8px;}
+  h3{font-size:19px; color:var(--ink); margin:26px 0 6px;}
+  h4{font-size:16px; color:var(--teal-deep); margin:18px 0 4px;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0 8px; padding-left:22px;}
+  li{margin:5px 0;}
+  .ar-term{color:var(--teal); font-weight:600; direction:rtl; unicode-bidi:isolate;}
+  .lead{font-size:17px; color:var(--ink-soft);}
+  table{width:100%; border-collapse:collapse; margin:14px 0; background:var(--card);
+    font-size:14px; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  th{background:var(--teal-deep); color:#fff; text-align:left; padding:10px 12px; font-weight:600;}
+  td{padding:9px 12px; border-top:1px solid var(--line); vertical-align:top;}
+  tr:nth-child(even) td{background:#faf8f2;}
+  .card{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--teal);
+    border-radius:10px; padding:16px 20px; margin:14px 0;}
+  .card.gold{border-left-color:var(--gold);}
+  .card.warn{border-left-color:var(--warn);}
+  .persona{background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; border-top:4px solid var(--gold);}
+  .persona .who{font-size:13px; color:var(--ink-soft); margin:2px 0 10px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .req-id{font-family:"Consolas",monospace; font-weight:700; color:var(--teal-deep);
+    white-space:nowrap;}
+  .priority{font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; color:#fff;}
+  .p-must{background:var(--warn);} .p-should{background:var(--teal);} .p-could{background:#8a8a8a;}
+  .toc{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 26px;
+    margin:34px 0; columns:2; column-gap:34px;}
+  .toc a{color:var(--ink); text-decoration:none; display:block; padding:4px 0; font-size:14.5px;
+    border-bottom:1px dashed var(--line);}
+  .toc a:hover{color:var(--gold);}
+  .toc .num{color:var(--gold); font-weight:700; margin-right:8px;}
+  .callout{background:#eef6f5; border:1px solid #cfe6e3; border-radius:10px; padding:14px 18px; margin:14px 0;}
+  .formula{background:#0f2c2e; color:#e9e4d4; font-family:"Consolas",monospace; padding:14px 18px;
+    border-radius:8px; margin:12px 0; font-size:13.5px; overflow-x:auto;}
+  .formula .c{color:var(--gold);}
+  footer{text-align:center; color:var(--ink-soft); font-size:13px; margin-top:60px;
+    padding-top:24px; border-top:2px solid var(--line);}
+  .scope-in{color:var(--good); font-weight:700;}
+  .scope-out{color:var(--warn); font-weight:700;}
+  @media(max-width:760px){ .grid2,.toc{grid-template-columns:1fr; columns:1;} h2 .ar{float:none; display:block;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="ar">ميزان</div>
+  <h1>Mizan</h1>
+  <p class="tag">The intelligent allocation companion for Saudi retail investors — answering the one question every investor faces: <em>“Where should my next riyal go?”</em></p>
+  <div class="pillbar">
+    <span>🇸🇦 Saudi Arabia</span><span>Tadawul (تداول) only</span><span>Mobile-first</span>
+    <span>Arabic-first · RTL</span><span>Expo React Native</span><span>Supabase</span>
+    <span>No execution · No advice</span>
+  </div>
+  <div class="meta">Product Requirements Document · v1.0 · Confidential · Prepared 04 June 2026</div>
+</header>
+
+<div class="wrap">
+
+<p class="lead" style="margin-top:34px;">This document defines the product vision, scope, requirements, and execution plan for <strong>Mizan</strong> — a decision-support tool, <em>not</em> a brokerage or advisory product. Mizan never executes trades, never recommends securities, and never tells a user what to buy. It helps users <strong>think clearly about allocation</strong> using their own portfolio data and transparent, explainable math. Key Arabic product terms are shown inline (e.g. <span class="ar-term">ميزان</span> = “balance / scales”), reflecting the Arabic-first design mandate.</p>
+
+<div class="callout"><strong>Positioning guardrail (read first):</strong> Mizan is an <em>analytics &amp; decision-support</em> application. To stay outside the regulated activities of “managing investments” and “advising on securities,” every output is framed as <strong>analysis of the user’s own inputs</strong> — never as a recommendation, target price, or instruction to transact.</div>
+
+<!-- TOC -->
+<div class="toc">
+  <a href="#s1"><span class="num">01</span>Product Vision</a>
+  <a href="#s2"><span class="num">02</span>Mission</a>
+  <a href="#s3"><span class="num">03</span>Value Proposition</a>
+  <a href="#s4"><span class="num">04</span>User Personas</a>
+  <a href="#s5"><span class="num">05</span>User Pain Points</a>
+  <a href="#s6"><span class="num">06</span>Functional Requirements</a>
+  <a href="#s7"><span class="num">07</span>Non-Functional Requirements</a>
+  <a href="#s8"><span class="num">08</span>Business Rules</a>
+  <a href="#s9"><span class="num">09</span>MVP Scope</a>
+  <a href="#s10"><span class="num">10</span>Future Roadmap</a>
+  <a href="#s11"><span class="num">11</span>Success Metrics</a>
+  <a href="#s12"><span class="num">12</span>Risks &amp; Assumptions</a>
+  <a href="#s13"><span class="num">13</span>Competitive Positioning</a>
+  <a href="#s14"><span class="num">14</span>Core Differentiators</a>
+  <a href="#s15"><span class="num">15</span>Opportunity Engine Requirements</a>
+  <a href="#s16"><span class="num">16</span>Mizan Score Requirements</a>
+</div>
+
+<!-- 1 -->
+<h2 id="s1"><span class="num">01</span>Product Vision <span class="ar">الرؤية</span></h2>
+<p>To become the <strong>default thinking layer</strong> that sits between a Saudi investor’s decision to invest and the moment they place capital — the trusted second opinion that turns a gut feeling (“I think I should buy more Aramco”) into a clear, quantified understanding of what that choice does to their portfolio’s balance, cost basis, and risk.</p>
+<p>In five years, when a Tadawul investor receives their salary, a bonus, or dividend cash and asks <em>“where does this money go?”</em>, the culturally instinctive answer is: <strong>“Let me check Mizan first.”</strong> Mizan aspires to be to allocation decisions what a calculator is to arithmetic — indispensable, neutral, and always available in the user’s own language.</p>
+<div class="card gold"><strong>Vision statement:</strong> A Saudi Arabia where every retail investor — regardless of financial literacy — makes allocation decisions with the same clarity, discipline, and self-awareness as a professional portfolio manager, without needing a broker, an advisor, or fluency in English.</div>
+
+<!-- 2 -->
+<h2 id="s2"><span class="num">02</span>Mission <span class="ar">الرسالة</span></h2>
+<p>To empower Saudi retail investors to allocate their next investment amount with confidence and discipline by giving them transparent, explainable, Arabic-first analytics on their own holdings — covering average cost, allocation balance, concentration risk, and the marginal impact of each decision — while never crossing into trading, advice, or recommendations.</p>
+<ul>
+  <li><strong>Educate through analysis:</strong> every number is accompanied by a plain-language explanation in Arabic and English.</li>
+  <li><strong>Reduce emotional decision-making:</strong> replace recency bias and herd behaviour with a calm, quantified view.</li>
+  <li><strong>Respect the regulatory line:</strong> inform decisions, never make them for the user.</li>
+  <li><strong>Be radically local:</strong> built for Tadawul tickers, the Hijri/Gregorian calendar, SAR, Zakat awareness, and RTL Arabic from day one — not as a translation afterthought.</li>
+</ul>
+
+<!-- 3 -->
+<h2 id="s3"><span class="num">03</span>Value Proposition <span class="ar">القيمة المقترحة</span></h2>
+<p class="lead">Mizan helps investors determine <strong>where to allocate their next investment amount</strong> by analysing average cost (<span class="ar-term">متوسط التكلفة</span>), portfolio allocation (<span class="ar-term">التوزيع</span>), concentration risk (<span class="ar-term">مخاطر التركّز</span>), and opportunity impact (<span class="ar-term">أثر الفرصة</span>).</p>
+<div class="grid2">
+  <div class="card"><h4>For the investor</h4><p>“I have 5,000 SAR to invest this month. Mizan shows me — across my existing holdings and a watchlist — how each option would change my average cost, my balance, and my concentration, so I can decide for myself with eyes open.”</p></div>
+  <div class="card"><h4>Why it’s different</h4><p>Existing apps show you the <em>past</em> (P&amp;L, charts). Brokers let you <em>act</em>. Mizan is the missing middle: a forward-looking, decision-shaping companion focused on the <strong>marginal next decision</strong>, not historical performance or order execution.</p></div>
+</div>
+<table>
+  <tr><th>Value pillar</th><th>What the user gets</th><th>Emotional payoff</th></tr>
+  <tr><td><strong>Clarity</strong></td><td>One screen that answers “where should this money go?”</td><td>Relief from analysis paralysis</td></tr>
+  <tr><td><strong>Discipline</strong></td><td>Concentration &amp; balance alerts grounded in their own targets</td><td>Confidence they’re not over-betting</td></tr>
+  <tr><td><strong>Cost awareness</strong></td><td>Live recalculation of average cost per scenario</td><td>Feeling of a smart, informed buyer</td></tr>
+  <tr><td><strong>Neutrality</strong></td><td>No ads, no recommendations, no conflicts of interest</td><td>Trust — “this tool is on my side”</td></tr>
+</table>
+
+<!-- 4 -->
+<h2 id="s4"><span class="num">04</span>User Personas <span class="ar">شخصيات المستخدمين</span></h2>
+
+<div class="persona">
+  <h3>1. Faisal — “The Disciplined Salaryman” (<span class="ar-term">الموظف المنضبط</span>)</h3>
+  <p class="who">34, government employee, Riyadh · invests 3,000–6,000 SAR monthly from salary · 6–10 Tadawul holdings · moderate financial literacy</p>
+  <p><strong>Goals:</strong> build long-term wealth steadily, avoid putting “too many eggs in one basket,” lower his average cost on names he believes in.</p>
+  <p><strong>Behaviour:</strong> logs into his broker monthly, often defaults to buying whatever rose recently. Uses Arabic primarily.</p>
+  <p><strong>How Mizan helps:</strong> tells him each month how a fixed amount reshapes balance and concentration, and which buy lowers his blended cost most meaningfully.</p>
+</div>
+
+<div class="persona">
+  <h3>2. Noura — “The Cautious Newcomer” (<span class="ar-term">المستثمرة المبتدئة</span>)</h3>
+  <p class="who">27, first job in private sector, Jeddah · started investing 8 months ago · 2–4 holdings · low financial literacy, high motivation</p>
+  <p><strong>Goals:</strong> learn the mechanics without feeling stupid, not lose money through obvious mistakes, understand the jargon.</p>
+  <p><strong>Behaviour:</strong> intimidated by English-heavy apps and broker screens. Asks family for tips. Anxious about concentration but doesn’t know the word for it.</p>
+  <p><strong>How Mizan helps:</strong> plain-Arabic explanations beside every metric; gentle nudges (“70% of your portfolio is in one stock”) that teach as they alert.</p>
+</div>
+
+<div class="persona">
+  <h3>3. Abdulaziz — “The Active Self-Director” (<span class="ar-term">المستثمر النشط</span>)</h3>
+  <p class="who">45, business owner, Dammam · 15+ holdings across sectors · invests lump sums (dividends, business cash) irregularly · high literacy</p>
+  <p><strong>Goals:</strong> optimise allocation across many positions, model “what if I add 50k to banks vs petrochem,” keep sector exposure intentional.</p>
+  <p><strong>Behaviour:</strong> maintains spreadsheets manually; frustrated they’re out of date and error-prone.</p>
+  <p><strong>How Mizan helps:</strong> replaces his spreadsheet with live scenario modelling and a single Mizan Score that summarises portfolio health.</p>
+</div>
+
+<div class="persona">
+  <h3>4. Latifa — “The Goal-Oriented Planner” (<span class="ar-term">المخططة للأهداف</span>)</h3>
+  <p class="who">38, dual-income household, Riyadh · invests toward children’s education &amp; retirement · prefers index-like diversification · medium literacy</p>
+  <p><strong>Goals:</strong> keep the portfolio aligned to target weights, rebalance gently with new contributions rather than selling.</p>
+  <p><strong>How Mizan helps:</strong> she sets target allocations; Mizan shows how each new contribution moves her toward (or away from) those targets — “rebalance by buying,” no selling needed.</p>
+</div>
+
+<!-- 5 -->
+<h2 id="s5"><span class="num">05</span>User Pain Points <span class="ar">نقاط الألم</span></h2>
+<table>
+  <tr><th>#</th><th>Pain point</th><th>Today’s workaround</th><th>Mizan’s response</th></tr>
+  <tr><td>P1</td><td>“I don’t know where to put my next amount.”</td><td>Gut feeling / recency bias / family tips</td><td>Opportunity Engine ranks options by impact</td></tr>
+  <tr><td>P2</td><td>“I can’t easily see if I’m over-concentrated.”</td><td>Manual mental math</td><td>Concentration risk meter + alerts</td></tr>
+  <tr><td>P3</td><td>“Recalculating average cost for a new buy is tedious.”</td><td>Calculator / spreadsheet</td><td>Live average-cost simulation per scenario</td></tr>
+  <tr><td>P4</td><td>“Investing apps are English-first and confusing.”</td><td>Guessing / asking others</td><td>True Arabic-first, RTL, plain-language UX</td></tr>
+  <tr><td>P5</td><td>“Charts tell me the past, not what to do next.”</td><td>None</td><td>Forward-looking marginal-impact view</td></tr>
+  <tr><td>P6</td><td>“My tracking spreadsheet is always out of date.”</td><td>Manual edits</td><td>Persistent portfolio model, recalculated instantly</td></tr>
+  <tr><td>P7</td><td>“I don’t trust apps that push stocks — who’s paying?”</td><td>Scepticism</td><td>Zero recommendations, zero ads, neutral by design</td></tr>
+  <tr><td>P8</td><td>“I want to diversify but don’t want to sell winners.”</td><td>Inaction</td><td>“Rebalance-by-buying” contribution modelling</td></tr>
+</table>
+
+<!-- 6 -->
+<h2 id="s6"><span class="num">06</span>Functional Requirements <span class="ar">المتطلبات الوظيفية</span></h2>
+<p>Priority key: <span class="priority p-must">MUST</span> (MVP-critical) · <span class="priority p-should">SHOULD</span> (high value) · <span class="priority p-could">COULD</span> (later).</p>
+
+<h3>6.1 Onboarding &amp; Account</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="req-id">FR-01</td><td>User signs up / logs in via email + password and/or phone OTP, using Supabase Auth. Arabic UI by default with EN toggle.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-02</td><td>Short interactive onboarding that captures investing experience level and offers a guided tour in Arabic.</td><td><span class="priority p-should">SHOULD</span></td></tr>
+  <tr><td class="req-id">FR-03</td><td>User can set risk persona / target allocation profile (e.g. balanced, growth, custom target weights).</td><td><span class="priority p-should">SHOULD</span></td></tr>
+</table>
+
+<h3>6.2 Portfolio Management (manual, no broker integration)</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="req-id">FR-04</td><td>User manually adds a Tadawul holding by searching ticker/company name (Arabic &amp; English), entering quantity, and one or more purchase lots (price + date).</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-05</td><td>System computes weighted average cost (<span class="ar-term">متوسط التكلفة</span>) per holding and for the whole portfolio.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-06</td><td>User can edit/delete lots and holdings; portfolio metrics recalculate instantly.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-07</td><td>System shows current portfolio allocation by holding and by sector, with values in SAR.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-08</td><td>User maintains a watchlist of Tadawul securities not yet held, usable as allocation candidates.</td><td><span class="priority p-should">SHOULD</span></td></tr>
+  <tr><td class="req-id">FR-09</td><td>Support multiple portfolios per user (e.g. “Retirement,” “Kids”).</td><td><span class="priority p-could">COULD</span></td></tr>
+  <tr><td class="req-id">FR-10</td><td>Import holdings via CSV upload (manual, user-provided).</td><td><span class="priority p-could">COULD</span></td></tr>
+</table>
+
+<h3>6.3 Market Data</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="req-id">FR-11</td><td>System retrieves Tadawul security reference data (ticker, name AR/EN, sector) and latest available price via a licensed market-data provider.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-12</td><td>Prices may be delayed (e.g. end-of-day or 15-min); the delay/timestamp is clearly disclosed in the UI.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-13</td><td>Graceful handling when data is stale/unavailable: show last-known value + timestamp, never block analysis.</td><td><span class="priority p-must">MUST</span></td></tr>
+</table>
+
+<h3>6.4 Opportunity Engine (core)</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="req-id">FR-14</td><td>User enters an amount to invest (<span class="ar-term">المبلغ المتاح</span>) in SAR.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-15</td><td>For each holding/watchlist candidate, system simulates allocating that amount and computes the resulting new average cost, new weight, new concentration, and a normalised “opportunity impact” score.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-16</td><td>System presents a ranked, explainable list of allocation options with plain-Arabic rationale for each (analysis of user inputs, not a recommendation).</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-17</td><td>User can model a custom split of the amount across multiple securities and see combined impact.</td><td><span class="priority p-should">SHOULD</span></td></tr>
+  <tr><td class="req-id">FR-18</td><td>“Rebalance by buying” mode: given target weights, system shows how to distribute the amount to move closest to targets without selling.</td><td><span class="priority p-should">SHOULD</span></td></tr>
+</table>
+
+<h3>6.5 Mizan Score &amp; Insights</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="req-id">FR-19</td><td>System computes a single 0–100 Mizan Score (<span class="ar-term">مؤشر ميزان</span>) summarising portfolio balance/health, with a sub-score breakdown.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-20</td><td>System shows how a modelled allocation would change the Mizan Score (before → after).</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-21</td><td>Concentration alerts trigger when any holding/sector exceeds user or default thresholds.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-22</td><td>Every score and metric has a tappable “why?” explainer in Arabic and English.</td><td><span class="priority p-must">MUST</span></td></tr>
+</table>
+
+<h3>6.6 Notifications &amp; Persistence</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th><th>Priority</th></tr>
+  <tr><td class="req-id">FR-23</td><td>Optional push reminder (e.g. monthly “time to plan your allocation”).</td><td><span class="priority p-should">SHOULD</span></td></tr>
+  <tr><td class="req-id">FR-24</td><td>All portfolio data persists per user in Supabase and syncs across that user’s devices.</td><td><span class="priority p-must">MUST</span></td></tr>
+  <tr><td class="req-id">FR-25</td><td>User can export a portfolio/analysis snapshot (PDF/CSV).</td><td><span class="priority p-could">COULD</span></td></tr>
+</table>
+
+<!-- 7 -->
+<h2 id="s7"><span class="num">07</span>Non-Functional Requirements <span class="ar">المتطلبات غير الوظيفية</span></h2>
+<table>
+  <tr><th>Category</th><th>Requirement</th></tr>
+  <tr><td><strong>Localisation</strong></td><td>Arabic-first with full RTL layout, Hijri+Gregorian dates, SAR formatting (Eastern/Western Arabic numerals option). English is a secondary toggle, never the default. No untranslated strings in production.</td></tr>
+  <tr><td><strong>Performance</strong></td><td>Opportunity Engine recalculation &lt; 500 ms for portfolios up to 30 holdings on mid-range Android. Cold app start &lt; 3 s. Offline read of last-synced portfolio.</td></tr>
+  <tr><td><strong>Platform</strong></td><td>Single Expo React Native codebase targeting iOS 15+ and Android 9+. Phone-first responsive layout.</td></tr>
+  <tr><td><strong>Security</strong></td><td>Supabase Auth + Row-Level Security so users only access their own rows. TLS in transit, encryption at rest. No storage of brokerage credentials (none are collected). Secrets in env, never in client bundle.</td></tr>
+  <tr><td><strong>Privacy &amp; Data residency</strong></td><td>PDPL-aligned: explicit consent, data-deletion on request, minimal PII. Prefer KSA/region data hosting; document sub-processors.</td></tr>
+  <tr><td><strong>Reliability</strong></td><td>99.5% monthly availability target for app backend. Market-data outages degrade gracefully (no crashes, clear timestamps).</td></tr>
+  <tr><td><strong>Accessibility</strong></td><td>WCAG 2.1 AA targets: scalable fonts, colour-contrast, screen-reader labels in Arabic.</td></tr>
+  <tr><td><strong>Scalability</strong></td><td>Architecture supports 100k+ users; market-data fetch cached/batched to control provider cost.</td></tr>
+  <tr><td><strong>Maintainability</strong></td><td>Calculation engine is pure, unit-tested, and isolated from UI so logic can be reused/audited. Feature flags for staged rollout.</td></tr>
+  <tr><td><strong>Compliance UX</strong></td><td>Persistent, unmissable disclaimer that Mizan is analytics not advice; no “buy/sell” verbs in core UI.</td></tr>
+</table>
+
+<!-- 8 -->
+<h2 id="s8"><span class="num">08</span>Business Rules <span class="ar">قواعد العمل</span></h2>
+<ol>
+  <li><strong>Tadawul-only universe:</strong> only securities listed on the Saudi Exchange (Main Market + Nomu where applicable) are selectable. No foreign equities.</li>
+  <li><strong>No execution:</strong> Mizan never places, routes, or simulates a real order. “Allocate” means analyse, not transact.</li>
+  <li><strong>No recommendations / no advice:</strong> outputs are analyses of the user’s own inputs and targets. The app must never output “buy X,” a target price, or a ranking framed as advice.</li>
+  <li><strong>No social investing:</strong> no following other users, no copy-trading, no public leaderboards, no shared tips.</li>
+  <li><strong>Average cost method:</strong> portfolio average cost uses the weighted-average-cost method across all purchase lots; method is documented and consistent. (FIFO/LIFO out of scope.)</li>
+  <li><strong>Currency:</strong> all monetary values are in SAR; no FX.</li>
+  <li><strong>Default concentration thresholds:</strong> single-holding warning at &gt; 25% of portfolio, sector warning at &gt; 40%; user may tighten/loosen within bounds.</li>
+  <li><strong>Data freshness disclosure:</strong> any price shown must display its timestamp and delay status.</li>
+  <li><strong>Opportunity options must include “do nothing / split evenly”</strong> as a neutral baseline so the tool never implies action is required.</li>
+  <li><strong>Zakat &amp; fees note:</strong> Mizan may surface informational notes (e.g. estimated brokerage fee for context) but does not provide Zakat or tax calculations as advice in MVP.</li>
+  <li><strong>One source of truth:</strong> the calculation engine is the single authority for all derived metrics across the app.</li>
+</ol>
+
+<!-- 9 -->
+<h2 id="s9"><span class="num">09</span>MVP Scope <span class="ar">نطاق النسخة الأولى</span></h2>
+<div class="grid2">
+  <div class="card">
+    <h4 class="scope-in">✓ In scope (MVP)</h4>
+    <ul>
+      <li>Supabase auth (email/phone OTP)</li>
+      <li>Manual portfolio entry with multi-lot average cost (FR-04→06)</li>
+      <li>Allocation &amp; sector view in SAR (FR-07)</li>
+      <li>Tadawul reference data + delayed prices (FR-11→13)</li>
+      <li>Opportunity Engine: single-amount, ranked impact across holdings &amp; watchlist (FR-14→16)</li>
+      <li>Mizan Score v1 + before/after on a modelled allocation (FR-19, FR-20)</li>
+      <li>Concentration alerts (FR-21)</li>
+      <li>Arabic-first RTL UI + “why?” explainers (FR-22)</li>
+      <li>Watchlist (FR-08)</li>
+      <li>Cloud persistence &amp; sync (FR-24)</li>
+    </ul>
+  </div>
+  <div class="card warn">
+    <h4 class="scope-out">✗ Out of scope (MVP)</h4>
+    <ul>
+      <li>Broker integration / live trading (permanent exclusion)</li>
+      <li>Stock recommendations or target prices (permanent)</li>
+      <li>Social / copy / community features (permanent)</li>
+      <li>Multi-portfolio (FR-09) &amp; CSV import (FR-10)</li>
+      <li>Multi-security split &amp; rebalance-by-buying (FR-17/18) — fast-follow</li>
+      <li>Real-time streaming prices</li>
+      <li>Zakat/tax calculators</li>
+      <li>Web app</li>
+    </ul>
+  </div>
+</div>
+<p><strong>MVP goal:</strong> prove that a user will return monthly to ask “where does my next amount go?” and find the Opportunity Engine + Mizan Score genuinely decision-useful. Target: a usable, store-ready build in ~12–16 weeks.</p>
+
+<!-- 10 -->
+<h2 id="s10"><span class="num">10</span>Future Roadmap <span class="ar">خارطة الطريق</span></h2>
+<table>
+  <tr><th>Phase</th><th>Theme</th><th>Highlights</th></tr>
+  <tr><td><strong>Phase 1 — MVP</strong> (Q3 2026)</td><td>Core allocation companion</td><td>Manual portfolio, Opportunity Engine v1, Mizan Score v1, concentration alerts, Arabic RTL.</td></tr>
+  <tr><td><strong>Phase 2 — Depth</strong> (Q4 2026)</td><td>Smarter modelling</td><td>Multi-security split, rebalance-by-buying, target allocations, multiple portfolios, CSV import, PDF/CSV export.</td></tr>
+  <tr><td><strong>Phase 3 — Engagement</strong> (H1 2027)</td><td>Habit &amp; learning</td><td>Monthly planning reminders, learning hub (Arabic micro-lessons), dividend tracking, sector deep-dives, Hijri-aware insights.</td></tr>
+  <tr><td><strong>Phase 4 — Scale</strong> (H2 2027)</td><td>Reach &amp; trust</td><td>Premium tier, richer historical analytics, REIT/ETF/sukuk coverage on Tadawul, web companion, possible read-only data partnerships.</td></tr>
+  <tr><td><strong>Phase 5 — Intelligence</strong> (2028)</td><td>Personalised analytics</td><td>Goal-based planning, scenario libraries, optional Shariah-screening labels, GCC market expansion exploration — all still advice-free.</td></tr>
+</table>
+
+<!-- 11 -->
+<h2 id="s11"><span class="num">11</span>Success Metrics <span class="ar">مؤشرات النجاح</span></h2>
+<table>
+  <tr><th>Category</th><th>Metric</th><th>Target (12 months)</th></tr>
+  <tr><td>Acquisition</td><td>Installs; activation rate (added ≥1 holding)</td><td>50k installs; 55% activation</td></tr>
+  <tr><td>Core value (North Star)</td><td><strong>Monthly Allocation Sessions</strong> — users who run the Opportunity Engine with a real amount</td><td>40% of MAU run ≥1 / month</td></tr>
+  <tr><td>Engagement</td><td>MAU/installs; sessions per user/month</td><td>30% MAU; 3+ sessions</td></tr>
+  <tr><td>Retention</td><td>M1 / M3 retention</td><td>40% / 22%</td></tr>
+  <tr><td>Habit</td><td>% users returning within 7 days of a salary-cycle reminder</td><td>25%</td></tr>
+  <tr><td>Portfolio depth</td><td>Median holdings tracked per active user</td><td>≥ 5</td></tr>
+  <tr><td>Trust / quality</td><td>App store rating; “explainer opened” rate</td><td>4.5★; 60% open a “why?”</td></tr>
+  <tr><td>Performance</td><td>Engine recalculation p95 latency</td><td>&lt; 500 ms</td></tr>
+  <tr><td>Monetisation (Phase 4)</td><td>Free→premium conversion</td><td>4–6%</td></tr>
+</table>
+
+<!-- 12 -->
+<h2 id="s12"><span class="num">12</span>Risks &amp; Assumptions <span class="ar">المخاطر والافتراضات</span></h2>
+<h3>Risks</h3>
+<table>
+  <tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr>
+  <tr><td><strong>Regulatory:</strong> analytics perceived as unlicensed advice</td><td>High</td><td>Strict no-advice rules, legal review with CMA-aware counsel, advice-free copy, persistent disclaimers, audit trail of outputs.</td></tr>
+  <tr><td><strong>Market-data licensing</strong> cost/terms for Tadawul prices</td><td>High</td><td>Secure licensed provider early; design for delayed data; cache aggressively to control cost.</td></tr>
+  <tr><td><strong>Manual entry friction</strong> reduces activation</td><td>Med-High</td><td>Fast ticker search, sensible defaults, future CSV import, low-friction lot entry.</td></tr>
+  <tr><td><strong>Value perceived as “just a calculator”</strong></td><td>Medium</td><td>Mizan Score + ranked impact + Arabic explainers create defensible, sticky value.</td></tr>
+  <tr><td><strong>Trust:</strong> users wary of new financial apps</td><td>Medium</td><td>No ads/recommendations, transparent math, strong privacy stance, local brand.</td></tr>
+  <tr><td><strong>Monetisation</strong> without execution or ads</td><td>Medium</td><td>Freemium analytics depth; defer monetisation until retention proven.</td></tr>
+</table>
+<h3>Assumptions</h3>
+<ul>
+  <li>A meaningful segment of Tadawul retail investors invest recurring amounts and struggle with allocation choices.</li>
+  <li>Users will manually maintain a portfolio if the payoff (clarity) is high enough.</li>
+  <li>A licensed, affordable source of Tadawul reference + delayed price data is obtainable.</li>
+  <li>Arabic-first, advice-free analytics is a viable and differentiated wedge.</li>
+  <li>Delayed (non-real-time) prices are acceptable for allocation decisions, which are not time-critical.</li>
+  <li>Operating purely as decision-support keeps Mizan outside trading/advisory licensing — to be validated with counsel.</li>
+</ul>
+
+<!-- 13 -->
+<h2 id="s13"><span class="num">13</span>Competitive Positioning <span class="ar">التموضع التنافسي</span></h2>
+<p>Mizan deliberately sits in an <strong>uncontested middle</strong>: between brokers (who let you act) and trackers/charts (who show you the past). It is the only player focused on the <em>marginal allocation decision</em>, Arabic-first, advice-free.</p>
+<table>
+  <tr><th>Player type</th><th>Examples</th><th>What they do</th><th>Gap Mizan fills</th></tr>
+  <tr><td>Local brokers / trading apps</td><td>Bank &amp; brokerage apps (e.g. Tadawul-connected brokers)</td><td>Execute trades, show holdings &amp; P&amp;L</td><td>No forward-looking allocation guidance; conflicted (want order flow)</td></tr>
+  <tr><td>Global portfolio trackers</td><td>Generic tracker apps</td><td>Track positions, charts, news</td><td>English-first, not Tadawul-native, backward-looking</td></tr>
+  <tr><td>Robo-advisors</td><td>Regional wealth apps</td><td>Manage money &amp; recommend</td><td>Licensed advice, opaque, take custody; Mizan is neutral &amp; non-custodial</td></tr>
+  <tr><td>Spreadsheets</td><td>Excel / Google Sheets</td><td>Manual modelling</td><td>Error-prone, stale, no Arabic UX, no scoring</td></tr>
+  <tr><td><strong>Mizan</strong></td><td>—</td><td><strong>Analyse where the next amount should go</strong></td><td><strong>Is the category</strong></td></tr>
+</table>
+<div class="callout"><strong>One-line positioning:</strong> “Mizan is the Arabic-first allocation companion for Tadawul investors — it doesn’t trade for you, it doesn’t tell you what to buy, it makes <em>your</em> next decision clearer.”</div>
+
+<!-- 14 -->
+<h2 id="s14"><span class="num">14</span>Core Differentiators <span class="ar">عوامل التميّز</span></h2>
+<ol>
+  <li><strong>Decision-moment focus:</strong> built around “where does my next amount go?” — not P&amp;L, not execution.</li>
+  <li><strong>Opportunity Engine:</strong> ranked, explainable marginal-impact analysis no competitor offers.</li>
+  <li><strong>Mizan Score:</strong> a single, transparent portfolio-balance index with before/after simulation.</li>
+  <li><strong>Genuinely Arabic-first &amp; RTL:</strong> designed in Arabic, not translated — with local calendar, numerals, SAR.</li>
+  <li><strong>Neutral &amp; conflict-free:</strong> no ads, no order flow, no recommendations, no custody.</li>
+  <li><strong>Explainability everywhere:</strong> every number teaches; lowers the literacy barrier for newcomers.</li>
+  <li><strong>Tadawul-native:</strong> purpose-built for the Saudi market, not a global app with a KSA skin.</li>
+  <li><strong>Rebalance-by-buying philosophy:</strong> improve balance with new money, culturally aligned to “don’t sell winners.”</li>
+</ol>
+
+<!-- 15 -->
+<h2 id="s15"><span class="num">15</span>Opportunity Engine Requirements <span class="ar">محرّك الفرص</span></h2>
+<p class="lead">The Opportunity Engine (<span class="ar-term">محرّك الفرص</span>) is Mizan’s core. Given an amount to invest, it analyses how allocating that amount to each candidate would reshape the portfolio, and ranks options by a transparent <strong>Opportunity Impact</strong> — strictly as analysis of the user’s own inputs, never as a recommendation.</p>
+
+<h3>15.1 Inputs</h3>
+<ul>
+  <li>Amount available to allocate, in SAR (<span class="ar-term">المبلغ</span>).</li>
+  <li>Current portfolio: holdings, lots (qty, price, date), average cost, current weights.</li>
+  <li>Candidate set: existing holdings + watchlist securities.</li>
+  <li>Latest available price per candidate (with timestamp/delay).</li>
+  <li>User targets &amp; thresholds (target weights if set; concentration limits).</li>
+</ul>
+
+<h3>15.2 Per-candidate computation</h3>
+<p>For each candidate, simulate buying <code>shares = floor(amount / price)</code> and compute:</p>
+<ul>
+  <li><strong>New average cost</strong> for that holding (weighted across existing lots + simulated lot).</li>
+  <li><strong>New weight</strong> of that holding and its sector.</li>
+  <li><strong>Concentration delta:</strong> change in single-holding and sector concentration.</li>
+  <li><strong>Balance delta:</strong> distance to target weights before vs after (if targets set).</li>
+  <li><strong>Mizan Score delta</strong> (before → after).</li>
+  <li><strong>Opportunity Impact score</strong> — a normalised composite of the above (see 15.3).</li>
+</ul>
+
+<h3>15.3 Opportunity Impact scoring</h3>
+<div class="formula">
+Impact = <span class="c">w₁</span>·BalanceImprovement  +  <span class="c">w₂</span>·ConcentrationRelief  +  <span class="c">w₃</span>·CostEfficiency  +  <span class="c">w₄</span>·DiversificationGain
+<br>— each component normalised to [0,1]; weights configurable; defaults documented &amp; transparent.
+</div>
+<ul>
+  <li><strong>BalanceImprovement:</strong> how much closer the portfolio moves to target weights.</li>
+  <li><strong>ConcentrationRelief:</strong> rewards reducing over-concentration; penalises worsening it.</li>
+  <li><strong>CostEfficiency:</strong> favourable movement in blended average cost for that position.</li>
+  <li><strong>DiversificationGain:</strong> adding/strengthening under-represented sectors/holdings.</li>
+</ul>
+
+<h3>15.4 Output requirements</h3>
+<ul>
+  <li>Ranked list of candidates by Opportunity Impact, each with a plain-Arabic + English one-line rationale.</li>
+  <li>For each: before/after on average cost, weight, concentration, and Mizan Score, shown visually.</li>
+  <li>A neutral baseline option always present (“split evenly” / “no change”).</li>
+  <li>Every output labelled as analysis of the user’s inputs — <strong>no</strong> “buy/sell,” no target price, no advice framing.</li>
+  <li>Tappable explainer: how the impact was calculated.</li>
+</ul>
+
+<h3>15.5 Functional rules</h3>
+<ul>
+  <li>Recalculate &lt; 500 ms for ≤ 30 candidates.</li>
+  <li>Respect data-freshness: if a candidate price is stale, flag it; never silently use bad data.</li>
+  <li>Deterministic &amp; auditable: same inputs → same outputs; logic unit-tested.</li>
+  <li>Handle edge cases: amount &lt; one share price, zero-holding portfolios, missing sector.</li>
+</ul>
+
+<!-- 16 -->
+<h2 id="s16"><span class="num">16</span>Mizan Score Requirements <span class="ar">مؤشر ميزان</span></h2>
+<p class="lead">The Mizan Score (<span class="ar-term">مؤشر ميزان</span>) is a single 0–100 index expressing how “balanced” a portfolio is, with transparent sub-scores. It is a descriptive health metric of the user’s own portfolio — <strong>not</strong> a rating of securities or a recommendation.</p>
+
+<h3>16.1 Composition</h3>
+<div class="formula">
+MizanScore = <span class="c">0.35</span>·Diversification + <span class="c">0.30</span>·ConcentrationControl + <span class="c">0.20</span>·BalanceVsTarget + <span class="c">0.15</span>·CostHealth
+<br>(default weights — documented, tunable, shown to the user)
+</div>
+<table>
+  <tr><th>Sub-score</th><th>Measures</th><th>0 (poor)</th><th>100 (strong)</th></tr>
+  <tr><td><strong>Diversification</strong></td><td>Spread across holdings &amp; sectors (e.g. effective number of holdings / inverse HHI)</td><td>One position</td><td>Well spread</td></tr>
+  <tr><td><strong>Concentration control</strong></td><td>Largest holding / sector vs thresholds</td><td>&gt;25% single / &gt;40% sector</td><td>Within limits</td></tr>
+  <tr><td><strong>Balance vs target</strong></td><td>Distance from user target weights (or neutral default if none)</td><td>Far from target</td><td>On target</td></tr>
+  <tr><td><strong>Cost health</strong></td><td>Position of holdings vs blended cost (informational, not predictive)</td><td>—</td><td>—</td></tr>
+</table>
+
+<h3>16.2 Requirements</h3>
+<ul>
+  <li>Display the score as a number + band (e.g. <span class="ar-term">متوازن</span> Balanced / <span class="ar-term">متركّز</span> Concentrated) with colour cue.</li>
+  <li>Always expandable into its four sub-scores with Arabic + English explanation of each.</li>
+  <li>Show before → after when any allocation is modelled (ties directly to the Opportunity Engine, FR-20).</li>
+  <li>Recompute instantly on any portfolio change.</li>
+  <li><strong>Transparency rule:</strong> the methodology and weights are published in-app; the score is never presented as a prediction of returns or a recommendation.</li>
+  <li>Deterministic &amp; unit-tested; identical inputs yield identical scores.</li>
+  <li>Graceful for tiny portfolios (1–2 holdings): explain why the score is low without alarming the user.</li>
+</ul>
+
+<div class="card gold" style="margin-top:34px;">
+  <strong>Closing note for the team:</strong> Mizan wins by being disciplined about what it is <em>not</em>. The product’s defensibility, trust, and regulatory safety all flow from a single principle — <em>we analyse the user’s own decision; we never make it for them.</em> Every feature, every string of copy, and every score must honour that line.
+</div>
+
+<footer>
+  Mizan (<span class="ar-term">ميزان</span>) · Product Requirements Document v1.0 · Saudi Arabia · Tadawul-only · Arabic-first<br>
+  Decision-support analytics — not investment advice, not a brokerage. · Prepared 04 June 2026
+</footer>
+
+</div>
+</body>
+</html>
