@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mizan (ميزان) - Prototype</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Outfit:wght@400;600;800&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Spacing */
+            --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 24px; --space-xxl: 32px;
+            /* Radius */
+            --radius-sm: 8px; --radius-md: 14px; --radius-lg: 22px; --radius-device: 44px; --radius-circle: 50%;
+            /* Typography */
+            --font-arabic: 'Cairo', 'Tajawal', sans-serif;
+            --font-latin: 'Outfit', sans-serif;
+        }
+        
+        [data-theme="dark"] {
+            --bg-app: #060f10;
+            --surface-1: #0d2224; --surface-2: #122b2e; --surface-3: #183438;
+            --border: #1b3e42;
+            --text-primary: #f2ede4; --text-secondary: #7da09c; --text-disabled: #3d6063;
+            --gold: #d4a832; --gold-soft: rgba(212,168,50,.15);
+            --teal: #10a39a; --teal-deep: #0b7872; --teal-soft: rgba(16,163,154,.15);
+            --positive: #2ec98a; --negative: #e86046; --warning: #d97c25; --warning-soft: rgba(217,124,37,.12);
+            --neutral: #5a7a78;
+        }
+
+        [data-theme="light"] {
+            --bg-app: #f3f0e8;
+            --surface-1: #ffffff; --surface-2: #faf8f4; --surface-3: #f0ede5;
+            --border: #e0dbd1;
+            --text-primary: #0e2426; --text-secondary: #527370; --text-disabled: #a0b2b0;
+            --gold: #a87e1a; --gold-soft: rgba(168,126,26,.15);
+            --teal: #0d7d77; --teal-deep: #095a56; --teal-soft: rgba(13,125,119,.15);
+            --positive: #1a7a52; --negative: #b8412a; --warning: #b05a10; --warning-soft: rgba(176,90,16,.12);
+            --neutral: #8faaa8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-arabic); background-color: var(--bg-app); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; transition: background-color 0.3s, color 0.3s; }
+        
+        /* Layout */
+        #sidebar { width: 300px; background: var(--surface-1); border-inline-end: 1px solid var(--border); padding: var(--space-xl); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-lg); }
+        #main-content { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--bg-app); }
+        
+        /* Sidebar Components */
+        .sidebar-section { display: flex; flex-direction: column; gap: var(--space-sm); }
+        .sidebar-title { font-weight: 700; font-size: 1.2rem; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: var(--space-sm); margin-bottom: var(--space-sm); }
+        button.control-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-primary); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font-arabic); text-align: start; transition: all 0.2s; }
+        button.control-btn:hover { background: var(--surface-3); }
+        button.control-btn.active { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+
+        /* Device Mockup */
+        .device { width: 375px; height: 812px; border: 12px solid #111; border-radius: var(--radius-device); position: relative; background: var(--bg-app); overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column; }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 25px; background: #111; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; z-index: 100; }
+        .status-bar { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; font-family: var(--font-latin); font-size: 12px; font-weight: 600; color: var(--text-primary); z-index: 90; }
+        
+        /* App Content */
+        .app-container { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .screen { flex: 1; overflow-y: auto; padding: var(--space-md) var(--space-lg); display: none; flex-direction: column; gap: var(--space-lg); animation: fadeSlideIn 0.3s ease; }
+        .screen.active { display: flex; }
+        @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Shared UI */
+        .app-header { padding: var(--space-md) var(--space-lg); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .app-title { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+        .icon-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; }
+        
+        .card { background: var(--surface-1); border-radius: var(--radius-md); padding: var(--space-lg); border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .glass-card { background: var(--teal-soft); backdrop-filter: blur(16px); border: 1px solid rgba(16,163,154,.2); }
+        
+        h2 { font-size: 1.2rem; margin-bottom: var(--space-sm); color: var(--text-primary); }
+        p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        .numeral { font-family: var(--font-latin); font-weight: 700; }
+        
+        /* Dashboard specific */
+        .score-large { font-size: 3rem; color: var(--gold); text-align: center; margin: var(--space-md) 0; }
+        .alert-banner { background: var(--warning-soft); border-left: 4px solid var(--warning); padding: var(--space-md); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.85rem; display: flex; align-items: center; gap: var(--space-sm); }
+        .btn-primary { background: var(--gold); color: #fff; border: none; padding: var(--space-md); border-radius: var(--radius-sm); font-weight: 700; font-family: var(--font-arabic); cursor: pointer; text-align: center; width: 100%; transition: transform 0.15s; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* Holdings specific */
+        .holding-row { display: flex; justify-content: space-between; align-items: center; padding: var(--space-md) 0; border-bottom: 1px solid var(--border); }
+        .holding-info { display: flex; flex-direction: column; }
+        .holding-stats { text-align: end; }
+        .positive { color: var(--positive); }
+        .negative { color: var(--negative); }
+        .chip { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; background: var(--surface-2); color: var(--text-secondary); }
+
+        /* Bottom Nav */
+        .bottom-nav { height: 80px; background: var(--surface-1); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; padding-bottom: 15px; position: relative; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 0.7rem; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--teal); }
+        .nav-item i { font-style: normal; font-size: 1.2rem; }
+        .nav-fab-container { position: relative; top: -15px; }
+        .nav-fab { width: 56px; height: 56px; background: var(--gold); border-radius: var(--radius-circle); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.5rem; box-shadow: 0 6px 16px var(--gold-soft); cursor: pointer; border: none; }
+        
+        /* Modal */
+        .modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: none; z-index: 200; justify-content: center; align-items: flex-end; }
+        .modal-overlay.active { display: flex; }
+        .bottom-sheet { width: 100%; background: var(--surface-1); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg); padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-md); animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .sheet-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; align-self: center; margin-bottom: var(--space-md); }
+        
+        input[type="text"], input[type="number"] { width: 100%; padding: var(--space-md); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-primary); border-radius: var(--radius-sm); font-family: var(--font-latin); outline: none; }
+    </style>
+</head>
+<body data-theme="dark" dir="rtl">
+
+    <!-- Sidebar Explorer -->
+    <div id="sidebar">
+        <h1 class="sidebar-title">Mizan (ميزان) Design Explorer</h1>
+        
+        <div class="sidebar-section">
+            <h3 style="color:var(--text-secondary); font-size:0.9rem;">Theme</h3>
+            <button class="control-btn active" onclick="setTheme('dark')">Dark Mode (الوضع الداكن)</button>
+            <button class="control-btn" onclick="setTheme('light')">Light Mode (الوضع الفاتح)</button>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 style="color:var(--text-secondary); font-size:0.9rem;">Direction</h3>
+            <button class="control-btn active" onclick="setDir('rtl')">RTL (العربية)</button>
+            <button class="control-btn" onclick="setDir('ltr')">LTR (English preview)</button>
+        </div>
+
+        <div class="sidebar-section">
+            <h3 style="color:var(--text-secondary); font-size:0.9rem;">Screens</h3>
+            <button class="control-btn active" onclick="showScreen('dashboard')">Dashboard (الرئيسية)</button>
+            <button class="control-btn" onclick="showScreen('holdings')">Holdings (المحفظة)</button>
+            <button class="control-btn" onclick="showScreen('opportunity')">Opportunity (محرك الفرص)</button>
+            <button class="control-btn" onclick="showScreen('insights')">Insights (رؤى)</button>
+            <button class="control-btn" onclick="showScreen('more')">More (المزيد)</button>
+        </div>
+    </div>
+
+    <!-- Mobile Mockup -->
+    <div id="main-content">
+        <div class="device">
+            <div class="notch"></div>
+            <div class="status-bar">
+                <span style="margin-top:10px;">9:41</span>
+                <span style="margin-top:10px;">LTE 🔋</span>
+            </div>
+            
+            <div class="app-container">
+                <div class="app-header">
+                    <div class="app-title">ميزان</div>
+                    <button class="icon-btn">🔔</button>
+                </div>
+
+                <!-- Dashboard Screen -->
+                <div id="screen-dashboard" class="screen active">
+                    <div class="card glass-card" onclick="showScreen('insights')" style="cursor:pointer;">
+                        <p style="text-align:center;">مؤشر ميزان (Mizan Score)</p>
+                        <div class="numeral score-large">72</div>
+                        <p style="text-align:center; color:var(--positive);">▲ متوازن وفي صحة جيدة</p>
+                    </div>
+
+                    <div class="alert-banner" onclick="showScreen('holdings')" style="cursor:pointer;">
+                        <span>⚠️</span>
+                        <div>أرامكو تشكّل ٢٨٪ من محفظتك — أعلى من حدّك ٢٥٪</div>
+                    </div>
+
+                    <div class="card">
+                        <h2>التوزيع (Allocation)</h2>
+                        <div style="height: 150px; background: conic-gradient(var(--teal) 0 38%, #5a7a78 38% 62%, var(--gold) 62% 82%, var(--border) 82% 100%); border-radius: 50%; margin: var(--space-md) auto; width: 150px;"></div>
+                        <ul style="list-style:none; font-size:0.8rem; color:var(--text-secondary); display:flex; justify-content:space-around;">
+                            <li>الطاقة ٣٨٪</li><li>البنوك ٢٤٪</li><li>البترو ٢٠٪</li>
+                        </ul>
+                    </div>
+
+                    <button class="btn-primary" onclick="showScreen('opportunity')">⚖ خطّط استثمارك</button>
+                </div>
+
+                <!-- Holdings Screen -->
+                <div id="screen-holdings" class="screen">
+                    <div>
+                        <p>قيمة المحفظة <span class="chip">١٥ دقيقة تأخير</span></p>
+                        <h2 class="numeral" style="font-size:2rem; margin-top:4px;">١٤٢,٥٠٠ ر.س</h2>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="holding-row">
+                            <div class="holding-info">
+                                <strong>أرامكو (Aramco)</strong>
+                                <span class="chip" style="margin-top:4px;">متوسط: ٢٨.٤٠</span>
+                            </div>
+                            <div class="holding-stats">
+                                <strong class="numeral">٢٨٪</strong>
+                                <div class="positive numeral text-sm">+٦.٢٪</div>
+                            </div>
+                        </div>
+                        <div class="holding-row">
+                            <div class="holding-info">
+                                <strong>الراجحي (Al Rajhi)</strong>
+                                <span class="chip" style="margin-top:4px;">متوسط: ٨٤.١٠</span>
+                            </div>
+                            <div class="holding-stats">
+                                <strong class="numeral">٢٤٪</strong>
+                                <div class="negative numeral text-sm">-١.١٪</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary" style="background:var(--surface-2); color:var(--teal); border: 1px solid var(--teal);" onclick="openModal('transaction-modal')">＋ إضافة عملية</button>
+                </div>
+
+                <!-- Opportunity Screen -->
+                <div id="screen-opportunity" class="screen">
+                    <h2 style="text-align:center;">محرك الفرص</h2>
+                    <p style="text-align:center;">المبلغ المتاح (SAR)</p>
+                    <input type="number" value="5000" style="font-size:2rem; text-align:center; padding:var(--space-md); margin-bottom:var(--space-md); font-weight:bold;">
+                    
+                    <div style="background:var(--surface-2); padding:var(--space-md); border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; color:var(--text-secondary); margin-bottom:var(--space-md);">
+                        هذا تحليل لمدخلاتك — وليس نصيحة استثمارية
+                    </div>
+
+                    <div class="card" style="border-left: 4px solid var(--positive);">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>بنك س (Bank X)</strong>
+                            <span class="chip positive">أثر +٩.١</span>
+                        </div>
+                        <p style="margin-top:8px; font-size:0.85rem;">يحسّن التوازن ويخفض التركّز</p>
+                        <div style="margin-top:8px; background:var(--surface-3); height:6px; border-radius:3px; overflow:hidden;">
+                            <div style="background:var(--positive); width:91%; height:100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="border-left: 4px solid var(--warning); opacity:0.8;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <strong>أرامكو (Aramco)</strong>
+                            <span class="chip warning">أثر -٢.١</span>
+                        </div>
+                        <p style="margin-top:8px; font-size:0.85rem;">⚠️ يزيد التركّز فوق الحد المسموح</p>
+                    </div>
+
+                    <div class="card" style="border: 1px dashed var(--border); text-align:center; opacity:0.7;">
+                        التوزيع المتساوي — خيار محايد
+                    </div>
+                </div>
+
+                <!-- Insights Screen -->
+                <div id="screen-insights" class="screen">
+                    <h2 style="text-align:center;">مؤشر ميزان</h2>
+                    <div class="card" style="text-align:center;">
+                        <div class="numeral score-large" style="margin:var(--space-sm) 0;">72</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>التنويع (Diversification)</span> <strong class="numeral">68</strong></div>
+                        <div style="background:var(--surface-3); height:6px; border-radius:3px; margin-bottom:var(--space-md);"><div style="background:var(--teal); width:68%; height:100%;"></div></div>
+                        
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>ضبط التركّز (Concentration)</span> <strong class="numeral warning">61</strong></div>
+                        <div style="background:var(--surface-3); height:6px; border-radius:3px; margin-bottom:var(--space-md);"><div style="background:var(--warning); width:61%; height:100%;"></div></div>
+                        
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>التوازن مع الهدف (Balance)</span> <strong class="numeral">80</strong></div>
+                        <div style="background:var(--surface-3); height:6px; border-radius:3px;"><div style="background:var(--teal); width:80%; height:100%;"></div></div>
+                    </div>
+                </div>
+
+                <!-- More Screen -->
+                <div id="screen-more" class="screen">
+                    <h2>المزيد (More)</h2>
+                    <div class="card" style="display:flex; flex-direction:column; gap:var(--space-md);">
+                        <div style="display:flex; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid var(--border);">
+                            <span>العمليات (Transactions)</span> <span>›</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid var(--border);">
+                            <span>مركز التوزيعات (Dividends) <span class="chip">قريباً</span></span> <span>›</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid var(--border);">
+                            <span>الأهداف (Goals) <span class="chip">قريباً</span></span> <span>›</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between;">
+                            <span>الإعدادات (Settings)</span> <span>›</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item" id="nav-more" onclick="showScreen('more')">
+                    <i>⋯</i><span>المزيد</span>
+                </div>
+                <div class="nav-item" id="nav-insights" onclick="showScreen('insights')">
+                    <i>💡</i><span>رؤى</span>
+                </div>
+                <div class="nav-fab-container">
+                    <button class="nav-fab" onclick="showScreen('opportunity')">⚖</button>
+                    <span style="font-size:0.7rem; color:var(--text-secondary); position:absolute; bottom:-18px; width:100%; text-align:center;">الفرص</span>
+                </div>
+                <div class="nav-item" id="nav-holdings" onclick="showScreen('holdings')">
+                    <i>📊</i><span>المحفظة</span>
+                </div>
+                <div class="nav-item active" id="nav-dashboard" onclick="showScreen('dashboard')">
+                    <i>🏠</i><span>الرئيسية</span>
+                </div>
+            </div>
+
+            <!-- Modal Bottom Sheet -->
+            <div class="modal-overlay" id="transaction-modal" onclick="closeModal(event)">
+                <div class="bottom-sheet" onclick="event.stopPropagation()">
+                    <div class="sheet-handle"></div>
+                    <h2>إضافة عملية (Add Lot)</h2>
+                    <div>
+                        <p style="margin-bottom:4px;">الورقة المالية (Ticker)</p>
+                        <input type="text" placeholder="البحث برمز أو اسم الشركة...">
+                    </div>
+                    <div>
+                        <p style="margin-bottom:4px;">الكمية (Shares)</p>
+                        <input type="number" placeholder="100">
+                    </div>
+                    <div>
+                        <p style="margin-bottom:4px;">السعر (Price)</p>
+                        <input type="number" placeholder="0.00">
+                    </div>
+                    <button class="btn-primary" onclick="closeModal(event, true)">حفظ (Save)</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            document.querySelectorAll('.sidebar-section:nth-child(2) .control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function setDir(direction) {
+            document.body.setAttribute('dir', direction);
+            document.querySelectorAll('.sidebar-section:nth-child(3) .control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Adjust order of nav items if LTR
+            const nav = document.querySelector('.bottom-nav');
+            if(direction === 'ltr') {
+                nav.style.flexDirection = 'row-reverse';
+            } else {
+                nav.style.flexDirection = 'row';
+            }
+        }
+
+        function showScreen(screenId) {
+            // Update sidebar buttons
+            document.querySelectorAll('.sidebar-section:nth-child(4) .control-btn').forEach(btn => btn.classList.remove('active'));
+            const activeSidebarBtn = Array.from(document.querySelectorAll('.sidebar-section:nth-child(4) .control-btn')).find(btn => btn.getAttribute('onclick').includes(screenId));
+            if(activeSidebarBtn) activeSidebarBtn.classList.add('active');
+
+            // Update app screens
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+
+            // Update bottom nav
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const navItem = document.getElementById('nav-' + screenId);
+            if(navItem) navItem.classList.add('active');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(event, force=false) {
+            if (force || event.target.classList.contains('modal-overlay')) {
+                document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+            }
+        }
+    </script>
+</body>
+</html>

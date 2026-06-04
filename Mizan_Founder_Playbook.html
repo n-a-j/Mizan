@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mizan Founder Playbook</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:1400px;margin:auto;padding:30px;line-height:1.6}
+h1{color:#123}
+h2{background:#eef;padding:10px}
+pre{background:#f5f5f5;border:1px solid #ddd;padding:15px;white-space:pre-wrap}
+.tool{font-weight:bold;color:#006600}
+</style>
+</head>
+<body>
+<h1>Mizan Founder Playbook</h1>
+<p>End-to-end AI execution guide for building Mizan.</p>
+
+<h2>PHASE 1 – PRODUCT DEFINITION</h2>
+<p class="tool">Tool: ChatGPT or Claude</p>
+<pre>
+Act as a world-class FinTech Product Manager, Product Strategist, Business Analyst,
+Investment Product Expert, and Startup Founder.
+
+Your task is to create a complete Product Requirements Document (PRD) for a mobile application called Mizan.
+
+Context:
+- Market: Saudi Arabia
+- Exchange: Tadawul only
+- Mobile-first
+- Arabic-first with RTL support
+- Built using Expo React Native and Supabase
+- No broker integrations
+- No social investing
+- No trading execution
+- No stock recommendations
+
+Core Value Proposition:
+Mizan helps investors determine where to allocate their next investment amount by analyzing average cost, portfolio allocation, concentration risk, and opportunity impact.
+
+Generate:
+1. Product Vision
+2. Mission
+3. Value Proposition
+4. User Personas
+5. User Pain Points
+6. Functional Requirements
+7. Non-Functional Requirements
+8. Business Rules
+9. MVP Scope
+10. Future Roadmap
+11. Success Metrics
+12. Risks and Assumptions
+13. Competitive Positioning
+14. Core Differentiators
+15. Opportunity Engine Requirements
+16. Mizan Score Requirements
+
+Output must be detailed and suitable for startup execution.
+</pre>
+
+<h2>PHASE 2 – INFORMATION ARCHITECTURE</h2>
+<p class="tool">Tool: Claude</p>
+<pre>
+Act as a Senior UX Architect.
+
+Using the approved PRD, create:
+
+- Complete Sitemap
+- Screen Hierarchy
+- Navigation Structure
+- User Journey Maps
+- Feature Mapping Matrix
+- Screen Ownership Matrix
+
+Application Modules:
+- Dashboard
+- Holdings
+- Transactions
+- Opportunity Engine
+- Dividend Center
+- Goals
+- Insights
+- Settings
+
+Provide:
+- Main navigation
+- Secondary navigation
+- Screen relationships
+- Data flow between screens
+
+Output should be implementation-ready.
+</pre>
+
+<h2>PHASE 3 – UX FLOWS</h2>
+<p class="tool">Tool: Antigravity</p>
+<pre>
+Act as a Senior UX Designer specializing in financial applications.
+
+Create detailed user flows and wireflows for:
+
+1. First Time User Journey
+2. Portfolio Creation
+3. Adding Holdings
+4. Recording Transactions
+5. Opportunity Engine Analysis
+6. Dividend Tracking
+7. Goal Tracking
+8. Portfolio Insights
+
+Requirements:
+- Arabic-first
+- RTL support
+- Minimize clicks
+- Mobile-first interactions
+- Focus on trust and simplicity
+
+Deliver:
+- User Flow Diagrams
+- Wireflows
+- Interaction Notes
+- Empty States
+- Error States
+- Loading States
+</pre>
+
+<h2>PHASE 4 – DATABASE DESIGN</h2>
+<p class="tool">Tool: Claude Code</p>
+<pre>
+Act as a Staff Software Architect and PostgreSQL expert.
+
+Design a production-grade database for Mizan.
+
+Tech Stack:
+- Supabase
+- PostgreSQL
+
+Create:
+
+Tables:
+- users
+- portfolios
+- holdings
+- transactions
+- dividends
+- goals
+- opportunity_scores
+- mizan_scores
+- market_prices
+- audit_logs
+
+For each table provide:
+- Columns
+- Data Types
+- Constraints
+- Foreign Keys
+- Indexes
+
+Also create:
+- ERD
+- Data Dictionary
+- Migration Strategy
+- Security Considerations
+
+Output SQL-ready schema.
+</pre>
+
+<h2>PHASE 5 – SYSTEM ARCHITECTURE</h2>
+<p class="tool">Tool: Claude Code</p>
+<pre>
+Act as a Principal Software Architect.
+
+Design complete system architecture.
+
+Stack:
+- Expo React Native
+- TypeScript
+- Supabase
+- PostgreSQL
+- Yahoo Finance Provider Layer
+
+Provide:
+
+Frontend Architecture
+Backend Architecture
+Folder Structure
+State Management
+API Layer
+Repository Pattern
+Market Data Abstraction Layer
+Caching Strategy
+Error Handling Strategy
+Authentication Strategy
+Security Controls
+Backup Strategy
+
+Output architecture diagrams and implementation guidance.
+</pre>
+
+<h2>PHASE 6 – UI DESIGN</h2>
+<p class="tool">Tool: Antigravity</p>
+<pre>
+Act as a Senior Product Designer.
+
+Create a premium wealth-management mobile experience.
+
+Requirements:
+
+- Arabic First
+- RTL
+- Dark Mode
+- Light Mode
+- Modern FinTech
+- Trustworthy visual language
+
+Create:
+
+Design System
+Typography
+Spacing Rules
+Color System
+Component Library
+
+Screens:
+- Splash
+- Onboarding
+- Dashboard
+- Holdings
+- Holding Details
+- Transactions
+- Add Transaction
+- Opportunity Engine
+- Dividend Center
+- Goals
+- Insights
+- Settings
+
+Provide production-ready UI.
+</pre>
+
+<h2>PHASE 7 – BACKLOG CREATION</h2>
+<p class="tool">Tool: ChatGPT</p>
+<pre>
+Act as a Senior Agile Product Manager.
+
+Convert all approved requirements into:
+
+- Epics
+- Features
+- User Stories
+- Acceptance Criteria
+- Story Points
+- Dependencies
+
+Ensure:
+- No duplicates
+- INVEST principles
+- Jira-ready structure
+
+Output backlog for complete MVP.
+</pre>
+
+<h2>PHASE 8 – DEVELOPMENT</h2>
+<p class="tool">Tool: Cursor + Claude Code</p>
+<pre>
+Act as a Senior Full Stack Engineering Team.
+
+Build Mizan in the following order:
+
+1. Project Setup
+2. Authentication
+3. Database Layer
+4. Portfolio Management
+5. Holdings
+6. Transactions
+7. Yahoo Finance Integration
+8. Opportunity Engine
+9. Mizan Score
+10. Dividend Center
+11. Goals
+12. Insights
+13. Settings
+
+Rules:
+- TypeScript only
+- Clean Architecture
+- SOLID principles
+- Unit tests
+- Reusable components
+- Production-grade code
+
+Generate code incrementally and validate each module before proceeding.
+</pre>
+
+<h2>PHASE 9 – TESTING & UAT</h2>
+<p class="tool">Tool: Claude Code</p>
+<pre>
+Generate:
+- Unit Tests
+- Integration Tests
+- UAT Scenarios
+- Security Tests
+- Performance Tests
+- Accessibility Validation
+- Regression Suite
+
+Target production readiness.
+</pre>
+
+<h2>PHASE 10 – BETA & LAUNCH</h2>
+<p class="tool">Tool: ChatGPT + Claude</p>
+<pre>
+Prepare:
+- Beta Rollout Plan
+- User Feedback Framework
+- KPI Dashboard
+- Retention Metrics
+- Launch Checklist
+- App Store Checklist
+- Google Play Checklist
+- Post-launch Roadmap
+</pre>
+
+</body></html>
